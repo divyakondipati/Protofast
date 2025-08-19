@@ -149,10 +149,11 @@ export default function Index() {
           id,
           file,
           thumbnail,
+          printType: "fdm",
           material: "pla",
           finish: "standard",
           quantity: 1,
-          estimatedCost: calculateEstimatedCost(file, "pla", "standard", 1),
+          estimatedCost: calculateEstimatedCost(file, "fdm", "pla", "standard", 1),
         });
       }
     }
