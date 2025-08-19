@@ -109,32 +109,36 @@ export default function SignIn() {
 
   const handlePasswordLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     const newErrors: FormErrors = {};
     newErrors.identifier = validateIdentifier(loginData.identifier);
     newErrors.password = validatePassword(loginData.password);
-    
+
     Object.keys(newErrors).forEach(key => {
       if (!newErrors[key]) delete newErrors[key];
     });
-    
+
     setErrors(newErrors);
     if (Object.keys(newErrors).length > 0) return;
-    
+
     setIsLoading(true);
-    
+
     try {
-      // Simulate API call
-      await new Promise(resolve => setTimeout(resolve, 1500));
-      
-      // In real implementation, validate credentials with backend
-      console.log("Password login:", loginData);
-      
-      // Success - redirect to dashboard
-      navigate('/');
-      
+      const response = await signIn({
+        identifier: loginData.identifier,
+        password: loginData.password,
+        rememberMe: loginData.rememberMe,
+      });
+
+      if (response.success) {
+        // Success - redirect to dashboard
+        navigate('/');
+      } else {
+        setErrors({ submit: response.error || "Invalid credentials. Please try again." });
+      }
+
     } catch (error) {
-      setErrors({ submit: "Invalid credentials. Please try again." });
+      setErrors({ submit: error instanceof Error ? error.message : "Invalid credentials. Please try again." });
     } finally {
       setIsLoading(false);
     }
