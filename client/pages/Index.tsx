@@ -57,36 +57,41 @@ export default function Index() {
 
   const generateThumbnail = async (file: File): Promise<string> => {
     return new Promise((resolve) => {
-      const reader = new FileReader();
-      reader.onload = () => {
-        // For actual implementation, you'd parse the 3D file and generate a thumbnail
-        // For now, we'll create a placeholder based on file type
-        const canvas = document.createElement("canvas");
-        const ctx = canvas.getContext("2d");
-        canvas.width = 180;
-        canvas.height = 180;
+      // Create a placeholder thumbnail based on file type
+      const canvas = document.createElement("canvas");
+      const ctx = canvas.getContext("2d");
+      canvas.width = 180;
+      canvas.height = 180;
 
-        if (ctx) {
-          ctx.fillStyle = "#f5f5f5";
-          ctx.fillRect(0, 0, 180, 180);
+      if (ctx) {
+        // Background
+        ctx.fillStyle = "#f5f5f5";
+        ctx.fillRect(0, 0, 180, 180);
 
-          // Draw a simple 3D-like shape as placeholder
-          ctx.fillStyle = "#2563eb";
-          ctx.fillRect(40, 40, 100, 100);
-          ctx.fillStyle = "#1d4ed8";
-          ctx.fillRect(50, 30, 100, 100);
+        // Draw a simple 3D-like shape as placeholder
+        ctx.fillStyle = "#2563eb";
+        ctx.fillRect(40, 40, 100, 100);
+        ctx.fillStyle = "#1d4ed8";
+        ctx.fillRect(50, 30, 100, 100);
+        ctx.fillStyle = "#1e40af";
+        ctx.fillRect(60, 20, 100, 100);
 
-          // Add file extension text
-          ctx.fillStyle = "#ffffff";
-          ctx.font = "14px Arial";
-          ctx.textAlign = "center";
-          const ext = file.name.split(".").pop()?.toUpperCase() || "FILE";
-          ctx.fillText(ext, 90, 95);
-        }
+        // Add file extension text
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "bold 16px Arial";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        const ext = file.name.split(".").pop()?.toUpperCase() || "FILE";
+        ctx.fillText(ext, 90, 90);
 
-        resolve(canvas.toDataURL());
-      };
-      reader.readAsDataURL(file);
+        // Add file size info
+        ctx.fillStyle = "#64748b";
+        ctx.font = "12px Arial";
+        const sizeText = `${(file.size / 1024 / 1024).toFixed(1)}MB`;
+        ctx.fillText(sizeText, 90, 140);
+      }
+
+      resolve(canvas.toDataURL("image/png"));
     });
   };
 
