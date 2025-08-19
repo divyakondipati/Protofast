@@ -189,17 +189,27 @@ export default function Index() {
     setUploadedFiles((prev) =>
       prev.map((file) => {
         if (file.id === id) {
-          const updated = { ...file, [property]: value };
+          let updated = { ...file, [property]: value };
+
+          // If print type changes, reset material to first available option
+          if (property === "printType") {
+            const availableMaterials = MATERIALS[value as keyof typeof MATERIALS] || [];
+            updated.material = availableMaterials[0]?.value || "";
+          }
+
+          // Recalculate cost for relevant property changes
           if (
+            property === "printType" ||
             property === "material" ||
             property === "finish" ||
             property === "quantity"
           ) {
             updated.estimatedCost = calculateEstimatedCost(
               file.file,
-              property === "material" ? value : file.material,
-              property === "finish" ? value : file.finish,
-              property === "quantity" ? value : file.quantity,
+              property === "printType" ? value : updated.printType,
+              property === "material" ? value : updated.material,
+              property === "finish" ? value : updated.finish,
+              property === "quantity" ? value : updated.quantity,
             );
           }
           return updated;
