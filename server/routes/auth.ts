@@ -300,9 +300,13 @@ export const handleSendOTP: RequestHandler = async (req, res) => {
       attempts: 0,
       purpose: validatedData.purpose,
     });
-    
-    // In production, send actual OTP
-    console.log(`OTP for ${validatedData.identifier} (${validatedData.purpose}): ${otp}`);
+
+    // Send OTP via appropriate channel
+    const otpResult = await otpService.sendOTP(validatedData.identifier, otp, validatedData.purpose);
+    if (!otpResult.success) {
+      console.warn('Failed to send OTP:', otpResult.error);
+      // Continue anyway - OTP is still logged for development
+    }
     
     res.json({
       success: true,
