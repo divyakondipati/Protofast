@@ -1,61 +1,495 @@
-import { DemoResponse } from "@shared/api";
-import { useEffect, useState } from "react";
+import { useState, useRef, useCallback } from "react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Trash2, Upload, Download, Mail, ZoomIn } from "lucide-react";
+import { cn } from "@/lib/utils";
+
+interface UploadedFile {
+  id: string;
+  file: File;
+  thumbnail: string;
+  material: string;
+  finish: string;
+  quantity: number;
+  estimatedCost: number;
+}
+
+const MATERIALS = [
+  { value: "pla", label: "PLA", priceMultiplier: 1.0 },
+  { value: "abs", label: "ABS", priceMultiplier: 1.2 },
+  { value: "petg", label: "PETG", priceMultiplier: 1.5 },
+  { value: "resin", label: "Resin", priceMultiplier: 2.0 },
+  { value: "nylon", label: "Nylon", priceMultiplier: 2.5 },
+];
+
+const FINISHES = [
+  { value: "standard", label: "Standard", priceMultiplier: 1.0 },
+  { value: "smooth", label: "Smooth", priceMultiplier: 1.3 },
+  { value: "painted", label: "Painted", priceMultiplier: 1.8 },
+];
 
 export default function Index() {
-  const [exampleFromServer, setExampleFromServer] = useState("");
-  // Fetch users on component mount
-  useEffect(() => {
-    fetchDemo();
-  }, []);
+  const [uploadedFiles, setUploadedFiles] = useState<UploadedFile[]>([]);
+  const [isDragOver, setIsDragOver] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
-  // Example of how to fetch data from the server (if needed)
-  const fetchDemo = async () => {
-    try {
-      const response = await fetch("/api/demo");
-      const data = (await response.json()) as DemoResponse;
-      setExampleFromServer(data.message);
-    } catch (error) {
-      console.error("Error fetching hello:", error);
-    }
+  const generateThumbnail = async (file: File): Promise<string> => {
+    return new Promise((resolve) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        // For actual implementation, you'd parse the 3D file and generate a thumbnail
+        // For now, we'll create a placeholder based on file type
+        const canvas = document.createElement('canvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = 180;
+        canvas.height = 180;
+        
+        if (ctx) {
+          ctx.fillStyle = '#f5f5f5';
+          ctx.fillRect(0, 0, 180, 180);
+          
+          // Draw a simple 3D-like shape as placeholder
+          ctx.fillStyle = '#2563eb';
+          ctx.fillRect(40, 40, 100, 100);
+          ctx.fillStyle = '#1d4ed8';
+          ctx.fillRect(50, 30, 100, 100);
+          
+          // Add file extension text
+          ctx.fillStyle = '#ffffff';
+          ctx.font = '14px Arial';
+          ctx.textAlign = 'center';
+          const ext = file.name.split('.').pop()?.toUpperCase() || 'FILE';
+          ctx.fillText(ext, 90, 95);
+        }
+        
+        resolve(canvas.toDataURL());
+      };
+      reader.readAsDataURL(file);
+    });
   };
 
+  const calculateEstimatedCost = (file: File, material: string, finish: string, quantity: number): number => {
+    const basePrice = file.size / 1024 / 1024 * 5; // $5 per MB as base
+    const materialMultiplier = MATERIALS.find(m => m.value === material)?.priceMultiplier || 1;
+    const finishMultiplier = FINISHES.find(f => f.value === finish)?.priceMultiplier || 1;
+    return Math.round(basePrice * materialMultiplier * finishMultiplier * quantity * 100) / 100;
+  };
+
+  const handleFileUpload = async (files: FileList) => {
+    const newFiles: UploadedFile[] = [];
+    
+    for (const file of Array.from(files)) {
+      const allowedTypes = ['.stl', '.step', '.obj', '.3mf', '.ply'];
+      const fileExtension = '.' + file.name.split('.').pop()?.toLowerCase();
+      
+      if (allowedTypes.includes(fileExtension)) {
+        const thumbnail = await generateThumbnail(file);
+        const id = Date.now().toString() + Math.random().toString(36).substr(2, 9);
+        
+        newFiles.push({
+          id,
+          file,
+          thumbnail,
+          material: 'pla',
+          finish: 'standard',
+          quantity: 1,
+          estimatedCost: calculateEstimatedCost(file, 'pla', 'standard', 1),
+        });
+      }
+    }
+    
+    setUploadedFiles(prev => [...prev, ...newFiles]);
+  };
+
+  const handleDrop = useCallback((e: React.DragEvent) => {
+    e.preventDefault();
+    setIsDragOver(false);
+    handleFileUpload(e.dataTransfer.files);
+  }, []);
+
+  const handleDragOver = useCallback((e: React.DragEvent) => {
+    e.preventDefault();
+    setIsDragOver(true);
+  }, []);
+
+  const handleDragLeave = useCallback((e: React.DragEvent) => {
+    e.preventDefault();
+    setIsDragOver(false);
+  }, []);
+
+  const removeFile = (id: string) => {
+    setUploadedFiles(prev => prev.filter(file => file.id !== id));
+  };
+
+  const updateFileProperty = (id: string, property: keyof UploadedFile, value: any) => {
+    setUploadedFiles(prev => prev.map(file => {
+      if (file.id === id) {
+        const updated = { ...file, [property]: value };
+        if (property === 'material' || property === 'finish' || property === 'quantity') {
+          updated.estimatedCost = calculateEstimatedCost(
+            file.file,
+            property === 'material' ? value : file.material,
+            property === 'finish' ? value : file.finish,
+            property === 'quantity' ? value : file.quantity
+          );
+        }
+        return updated;
+      }
+      return file;
+    }));
+  };
+
+  const totalCost = uploadedFiles.reduce((sum, file) => sum + file.estimatedCost, 0);
+
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-100 to-slate-200">
-      <div className="text-center">
-        {/* TODO: FUSION_GENERATION_APP_PLACEHOLDER replace everything here with the actual app! */}
-        <h1 className="text-2xl font-semibold text-slate-800 flex items-center justify-center gap-3">
-          <svg
-            className="animate-spin h-8 w-8 text-slate-400"
-            viewBox="0 0 50 50"
-          >
-            <circle
-              className="opacity-30"
-              cx="25"
-              cy="25"
-              r="20"
-              stroke="currentColor"
-              strokeWidth="5"
-              fill="none"
-            />
-            <circle
-              className="text-slate-600"
-              cx="25"
-              cy="25"
-              r="20"
-              stroke="currentColor"
-              strokeWidth="5"
-              fill="none"
-              strokeDasharray="100"
-              strokeDashoffset="75"
-            />
-          </svg>
-          Generating your app...
-        </h1>
-        <p className="mt-4 text-slate-600 max-w-md">
-          Watch the chat on the left for updates that might need your attention
-          to finish generating
-        </p>
-        <p className="mt-4 hidden max-w-md">{exampleFromServer}</p>
+    <div className="min-h-screen bg-gray-50">
+      {/* Hero Section */}
+      <div className="bg-white border-b border-gray-200">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+          <div className="text-center">
+            <h1 className="text-4xl font-bold text-gray-900 sm:text-5xl">
+              Instant 3D Printing Quotation
+            </h1>
+            <p className="mt-6 text-xl text-gray-600 max-w-3xl mx-auto">
+              Upload your CAD files and get an instant price estimate for your 3D printing project.
+            </p>
+            <div className="mt-10">
+              <Button
+                size="lg"
+                className="bg-[#2563eb] hover:bg-[#1d4ed8] text-white px-8 py-3 text-lg"
+                onClick={() => fileInputRef.current?.click()}
+              >
+                <Upload className="mr-2 h-5 w-5" />
+                Upload Files
+              </Button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        {/* File Upload Area */}
+        <Card className="mb-8">
+          <CardHeader>
+            <CardTitle>Upload CAD Files</CardTitle>
+            <CardDescription>
+              Supported formats: STL, STEP, OBJ, 3MF, PLY
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div
+              className={cn(
+                "border-2 border-dashed rounded-lg p-8 text-center transition-colors",
+                isDragOver ? "border-[#2563eb] bg-blue-50" : "border-gray-300 hover:border-gray-400"
+              )}
+              onDrop={handleDrop}
+              onDragOver={handleDragOver}
+              onDragLeave={handleDragLeave}
+            >
+              <Upload className="mx-auto h-12 w-12 text-gray-400 mb-4" />
+              <p className="text-lg font-medium text-gray-900 mb-2">
+                Drop files here or click to upload
+              </p>
+              <p className="text-gray-500">
+                You can upload multiple files at once
+              </p>
+              <input
+                ref={fileInputRef}
+                type="file"
+                multiple
+                accept=".stl,.step,.obj,.3mf,.ply"
+                className="hidden"
+                onChange={(e) => e.target.files && handleFileUpload(e.target.files)}
+              />
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* File Table */}
+        {uploadedFiles.length > 0 && (
+          <Card className="mb-8">
+            <CardHeader>
+              <CardTitle>Uploaded Files</CardTitle>
+            </CardHeader>
+            <CardContent>
+              {/* Desktop Table */}
+              <div className="hidden md:block overflow-x-auto">
+                <table className="w-full">
+                  <thead>
+                    <tr className="border-b border-gray-200">
+                      <th className="text-left py-3 px-2 font-medium text-gray-700">#</th>
+                      <th className="text-left py-3 px-2 font-medium text-gray-700">File Name</th>
+                      <th className="text-left py-3 px-2 font-medium text-gray-700">Preview</th>
+                      <th className="text-left py-3 px-2 font-medium text-gray-700">Material</th>
+                      <th className="text-left py-3 px-2 font-medium text-gray-700">Finish</th>
+                      <th className="text-left py-3 px-2 font-medium text-gray-700">Qty</th>
+                      <th className="text-left py-3 px-2 font-medium text-gray-700">Cost</th>
+                      <th className="text-left py-3 px-2 font-medium text-gray-700">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {uploadedFiles.map((file, index) => (
+                      <tr key={file.id} className="border-b border-gray-100">
+                        <td className="py-4 px-2">{index + 1}</td>
+                        <td className="py-4 px-2">
+                          <div className="font-medium text-gray-900 truncate max-w-xs">
+                            {file.file.name}
+                          </div>
+                          <div className="text-sm text-gray-500">
+                            {(file.file.size / 1024 / 1024).toFixed(2)} MB
+                          </div>
+                        </td>
+                        <td className="py-4 px-2">
+                          <Dialog>
+                            <DialogTrigger asChild>
+                              <div className="relative cursor-pointer group">
+                                <img
+                                  src={file.thumbnail}
+                                  alt={file.file.name}
+                                  className="w-12 h-12 object-cover rounded-lg shadow-sm"
+                                />
+                                <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-30 rounded-lg flex items-center justify-center transition-all">
+                                  <ZoomIn className="h-4 w-4 text-white opacity-0 group-hover:opacity-100" />
+                                </div>
+                              </div>
+                            </DialogTrigger>
+                            <DialogContent className="max-w-2xl">
+                              <DialogHeader>
+                                <DialogTitle>{file.file.name}</DialogTitle>
+                              </DialogHeader>
+                              <div className="flex justify-center">
+                                <img
+                                  src={file.thumbnail}
+                                  alt={file.file.name}
+                                  className="max-w-full max-h-96 object-contain rounded-lg"
+                                />
+                              </div>
+                            </DialogContent>
+                          </Dialog>
+                        </td>
+                        <td className="py-4 px-2">
+                          <Select
+                            value={file.material}
+                            onValueChange={(value) => updateFileProperty(file.id, 'material', value)}
+                          >
+                            <SelectTrigger className="w-24">
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {MATERIALS.map((material) => (
+                                <SelectItem key={material.value} value={material.value}>
+                                  {material.label}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        </td>
+                        <td className="py-4 px-2">
+                          <Select
+                            value={file.finish}
+                            onValueChange={(value) => updateFileProperty(file.id, 'finish', value)}
+                          >
+                            <SelectTrigger className="w-28">
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {FINISHES.map((finish) => (
+                                <SelectItem key={finish.value} value={finish.value}>
+                                  {finish.label}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        </td>
+                        <td className="py-4 px-2">
+                          <Input
+                            type="number"
+                            min="1"
+                            value={file.quantity}
+                            onChange={(e) => updateFileProperty(file.id, 'quantity', parseInt(e.target.value) || 1)}
+                            className="w-16"
+                          />
+                        </td>
+                        <td className="py-4 px-2 font-medium">
+                          ${file.estimatedCost.toFixed(2)}
+                        </td>
+                        <td className="py-4 px-2">
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => removeFile(file.id)}
+                            className="text-red-600 hover:text-red-700 hover:bg-red-50"
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </Button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+
+              {/* Mobile Cards */}
+              <div className="md:hidden space-y-4">
+                {uploadedFiles.map((file, index) => (
+                  <Card key={file.id} className="p-4">
+                    <div className="flex items-start justify-between mb-3">
+                      <div className="flex items-center space-x-3">
+                        <Badge variant="secondary">#{index + 1}</Badge>
+                        <div>
+                          <h4 className="font-medium text-gray-900 truncate max-w-xs">
+                            {file.file.name}
+                          </h4>
+                          <p className="text-sm text-gray-500">
+                            {(file.file.size / 1024 / 1024).toFixed(2)} MB
+                          </p>
+                        </div>
+                      </div>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => removeFile(file.id)}
+                        className="text-red-600 hover:text-red-700 hover:bg-red-50"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                    </div>
+
+                    <div className="flex items-center space-x-4 mb-4">
+                      <Dialog>
+                        <DialogTrigger asChild>
+                          <div className="relative cursor-pointer group">
+                            <img
+                              src={file.thumbnail}
+                              alt={file.file.name}
+                              className="w-16 h-16 object-cover rounded-lg shadow-sm"
+                            />
+                            <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-30 rounded-lg flex items-center justify-center transition-all">
+                              <ZoomIn className="h-4 w-4 text-white opacity-0 group-hover:opacity-100" />
+                            </div>
+                          </div>
+                        </DialogTrigger>
+                        <DialogContent className="max-w-2xl">
+                          <DialogHeader>
+                            <DialogTitle>{file.file.name}</DialogTitle>
+                          </DialogHeader>
+                          <div className="flex justify-center">
+                            <img
+                              src={file.thumbnail}
+                              alt={file.file.name}
+                              className="max-w-full max-h-96 object-contain rounded-lg"
+                            />
+                          </div>
+                        </DialogContent>
+                      </Dialog>
+                      
+                      <div className="flex-1 space-y-2">
+                        <div className="flex items-center space-x-2">
+                          <span className="text-sm font-medium">Material:</span>
+                          <Select
+                            value={file.material}
+                            onValueChange={(value) => updateFileProperty(file.id, 'material', value)}
+                          >
+                            <SelectTrigger className="w-20">
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {MATERIALS.map((material) => (
+                                <SelectItem key={material.value} value={material.value}>
+                                  {material.label}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        </div>
+                        
+                        <div className="flex items-center space-x-2">
+                          <span className="text-sm font-medium">Finish:</span>
+                          <Select
+                            value={file.finish}
+                            onValueChange={(value) => updateFileProperty(file.id, 'finish', value)}
+                          >
+                            <SelectTrigger className="w-24">
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {FINISHES.map((finish) => (
+                                <SelectItem key={finish.value} value={finish.value}>
+                                  {finish.label}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        </div>
+                        
+                        <div className="flex items-center space-x-2">
+                          <span className="text-sm font-medium">Qty:</span>
+                          <Input
+                            type="number"
+                            min="1"
+                            value={file.quantity}
+                            onChange={(e) => updateFileProperty(file.id, 'quantity', parseInt(e.target.value) || 1)}
+                            className="w-16"
+                          />
+                        </div>
+                      </div>
+                    </div>
+                    
+                    <div className="text-right">
+                      <span className="text-lg font-bold text-[#2563eb]">
+                        ${file.estimatedCost.toFixed(2)}
+                      </span>
+                    </div>
+                  </Card>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
+        {/* Quotation Summary */}
+        {uploadedFiles.length > 0 && (
+          <Card>
+            <CardHeader>
+              <CardTitle>Quotation Summary</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="grid md:grid-cols-2 gap-6">
+                <div className="space-y-4">
+                  <div className="flex justify-between items-center">
+                    <span className="text-gray-600">Number of files:</span>
+                    <span className="font-medium">{uploadedFiles.length}</span>
+                  </div>
+                  <div className="flex justify-between items-center">
+                    <span className="text-gray-600">Total items:</span>
+                    <span className="font-medium">
+                      {uploadedFiles.reduce((sum, file) => sum + file.quantity, 0)}
+                    </span>
+                  </div>
+                  <div className="flex justify-between items-center text-lg font-bold">
+                    <span>Total estimated cost:</span>
+                    <span className="text-[#2563eb]">${totalCost.toFixed(2)}</span>
+                  </div>
+                </div>
+                
+                <div className="space-y-3">
+                  <Button className="w-full bg-[#2563eb] hover:bg-[#1d4ed8]">
+                    <Download className="mr-2 h-4 w-4" />
+                    Download Quotation PDF
+                  </Button>
+                  <Button variant="outline" className="w-full">
+                    <Mail className="mr-2 h-4 w-4" />
+                    Email Me the Quotation
+                  </Button>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        )}
       </div>
     </div>
   );
