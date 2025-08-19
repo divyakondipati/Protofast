@@ -1,6 +1,7 @@
 import { RequestHandler } from "express";
 import { z } from "zod";
 import crypto from "crypto";
+import { otpService } from "../services/otpService";
 
 // In-memory storage for demo (use database in production)
 interface User {
