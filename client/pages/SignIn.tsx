@@ -178,26 +178,31 @@ export default function SignIn() {
 
   const handleOtpVerification = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     const otpError = validateOTP(otpData.otp);
     if (otpError) {
       setErrors({ otp: otpError });
       return;
     }
-    
+
     setIsLoading(true);
-    
+
     try {
-      // Simulate OTP verification
-      await new Promise(resolve => setTimeout(resolve, 1000));
-      
-      console.log("Verifying OTP:", otpData);
-      
-      // Success - redirect to dashboard
-      navigate('/');
-      
+      const response = await verifyOTP({
+        identifier: otpData.identifier,
+        otp: otpData.otp,
+        purpose: step === 'forgot' ? 'reset' : 'login'
+      });
+
+      if (response.success) {
+        // Success - redirect to dashboard
+        navigate('/');
+      } else {
+        setErrors({ otp: response.error || "Invalid OTP. Please try again." });
+      }
+
     } catch (error) {
-      setErrors({ otp: "Invalid OTP. Please try again." });
+      setErrors({ otp: error instanceof Error ? error.message : "Invalid OTP. Please try again." });
     } finally {
       setIsLoading(false);
     }
