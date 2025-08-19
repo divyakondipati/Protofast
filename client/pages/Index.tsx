@@ -224,6 +224,46 @@ export default function Index() {
     }
 
     setUploadedFiles((prev) => [...prev, ...newFiles]);
+
+    // Calculate volumes for each new file asynchronously
+    newFiles.forEach(async (fileObj) => {
+      try {
+        const { volume, method } = await calculateVolumeFromAPI(fileObj.file);
+
+        setUploadedFiles((prev) =>
+          prev.map((f) => {
+            if (f.id === fileObj.id) {
+              const updatedFile = {
+                ...f,
+                volume,
+                volumeMethod: method,
+                isCalculatingVolume: false,
+                estimatedCost: calculateEstimatedCost(volume, f.printType, f.material, f.finish, f.quantity),
+              };
+              return updatedFile;
+            }
+            return f;
+          })
+        );
+      } catch (error) {
+        console.error(`Failed to calculate volume for ${fileObj.file.name}:`, error);
+        // Update with error state
+        setUploadedFiles((prev) =>
+          prev.map((f) => {
+            if (f.id === fileObj.id) {
+              return {
+                ...f,
+                isCalculatingVolume: false,
+                volume: (f.file.size / 1024) * 45, // Fallback estimation
+                volumeMethod: 'estimated' as const,
+                estimatedCost: calculateEstimatedCost((f.file.size / 1024) * 45, f.printType, f.material, f.finish, f.quantity),
+              };
+            }
+            return f;
+          })
+        );
+      }
+    });
   };
 
   const handleDrop = useCallback((e: React.DragEvent) => {
