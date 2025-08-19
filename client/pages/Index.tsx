@@ -383,16 +383,38 @@ export default function Index() {
                         </td>
                         <td className="py-4 px-2">
                           <Select
+                            value={file.printType}
+                            onValueChange={(value) =>
+                              updateFileProperty(file.id, "printType", value)
+                            }
+                          >
+                            <SelectTrigger className="w-20">
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {PRINT_TYPES.map((printType) => (
+                                <SelectItem
+                                  key={printType.value}
+                                  value={printType.value}
+                                >
+                                  {printType.label}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        </td>
+                        <td className="py-4 px-2">
+                          <Select
                             value={file.material}
                             onValueChange={(value) =>
                               updateFileProperty(file.id, "material", value)
                             }
                           >
-                            <SelectTrigger className="w-24">
+                            <SelectTrigger className="w-32">
                               <SelectValue />
                             </SelectTrigger>
                             <SelectContent>
-                              {MATERIALS.map((material) => (
+                              {(MATERIALS[file.printType as keyof typeof MATERIALS] || []).map((material) => (
                                 <SelectItem
                                   key={material.value}
                                   value={material.value}
