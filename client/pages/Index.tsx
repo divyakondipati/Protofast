@@ -1,9 +1,27 @@
 import { useState, useRef, useCallback } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Trash2, Upload, Download, Mail, ZoomIn } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -43,66 +61,78 @@ export default function Index() {
       reader.onload = () => {
         // For actual implementation, you'd parse the 3D file and generate a thumbnail
         // For now, we'll create a placeholder based on file type
-        const canvas = document.createElement('canvas');
-        const ctx = canvas.getContext('2d');
+        const canvas = document.createElement("canvas");
+        const ctx = canvas.getContext("2d");
         canvas.width = 180;
         canvas.height = 180;
-        
+
         if (ctx) {
-          ctx.fillStyle = '#f5f5f5';
+          ctx.fillStyle = "#f5f5f5";
           ctx.fillRect(0, 0, 180, 180);
-          
+
           // Draw a simple 3D-like shape as placeholder
-          ctx.fillStyle = '#2563eb';
+          ctx.fillStyle = "#2563eb";
           ctx.fillRect(40, 40, 100, 100);
-          ctx.fillStyle = '#1d4ed8';
+          ctx.fillStyle = "#1d4ed8";
           ctx.fillRect(50, 30, 100, 100);
-          
+
           // Add file extension text
-          ctx.fillStyle = '#ffffff';
-          ctx.font = '14px Arial';
-          ctx.textAlign = 'center';
-          const ext = file.name.split('.').pop()?.toUpperCase() || 'FILE';
+          ctx.fillStyle = "#ffffff";
+          ctx.font = "14px Arial";
+          ctx.textAlign = "center";
+          const ext = file.name.split(".").pop()?.toUpperCase() || "FILE";
           ctx.fillText(ext, 90, 95);
         }
-        
+
         resolve(canvas.toDataURL());
       };
       reader.readAsDataURL(file);
     });
   };
 
-  const calculateEstimatedCost = (file: File, material: string, finish: string, quantity: number): number => {
-    const basePrice = file.size / 1024 / 1024 * 5; // $5 per MB as base
-    const materialMultiplier = MATERIALS.find(m => m.value === material)?.priceMultiplier || 1;
-    const finishMultiplier = FINISHES.find(f => f.value === finish)?.priceMultiplier || 1;
-    return Math.round(basePrice * materialMultiplier * finishMultiplier * quantity * 100) / 100;
+  const calculateEstimatedCost = (
+    file: File,
+    material: string,
+    finish: string,
+    quantity: number,
+  ): number => {
+    const basePrice = (file.size / 1024 / 1024) * 5; // $5 per MB as base
+    const materialMultiplier =
+      MATERIALS.find((m) => m.value === material)?.priceMultiplier || 1;
+    const finishMultiplier =
+      FINISHES.find((f) => f.value === finish)?.priceMultiplier || 1;
+    return (
+      Math.round(
+        basePrice * materialMultiplier * finishMultiplier * quantity * 100,
+      ) / 100
+    );
   };
 
   const handleFileUpload = async (files: FileList) => {
     const newFiles: UploadedFile[] = [];
-    
+
     for (const file of Array.from(files)) {
-      const allowedTypes = ['.stl', '.step', '.obj', '.3mf', '.ply'];
-      const fileExtension = '.' + file.name.split('.').pop()?.toLowerCase();
-      
+      const allowedTypes = [".stl", ".step", ".obj", ".3mf", ".ply"];
+      const fileExtension = "." + file.name.split(".").pop()?.toLowerCase();
+
       if (allowedTypes.includes(fileExtension)) {
         const thumbnail = await generateThumbnail(file);
-        const id = Date.now().toString() + Math.random().toString(36).substr(2, 9);
-        
+        const id =
+          Date.now().toString() + Math.random().toString(36).substr(2, 9);
+
         newFiles.push({
           id,
           file,
           thumbnail,
-          material: 'pla',
-          finish: 'standard',
+          material: "pla",
+          finish: "standard",
           quantity: 1,
-          estimatedCost: calculateEstimatedCost(file, 'pla', 'standard', 1),
+          estimatedCost: calculateEstimatedCost(file, "pla", "standard", 1),
         });
       }
     }
-    
-    setUploadedFiles(prev => [...prev, ...newFiles]);
+
+    setUploadedFiles((prev) => [...prev, ...newFiles]);
   };
 
   const handleDrop = useCallback((e: React.DragEvent) => {
@@ -122,28 +152,41 @@ export default function Index() {
   }, []);
 
   const removeFile = (id: string) => {
-    setUploadedFiles(prev => prev.filter(file => file.id !== id));
+    setUploadedFiles((prev) => prev.filter((file) => file.id !== id));
   };
 
-  const updateFileProperty = (id: string, property: keyof UploadedFile, value: any) => {
-    setUploadedFiles(prev => prev.map(file => {
-      if (file.id === id) {
-        const updated = { ...file, [property]: value };
-        if (property === 'material' || property === 'finish' || property === 'quantity') {
-          updated.estimatedCost = calculateEstimatedCost(
-            file.file,
-            property === 'material' ? value : file.material,
-            property === 'finish' ? value : file.finish,
-            property === 'quantity' ? value : file.quantity
-          );
+  const updateFileProperty = (
+    id: string,
+    property: keyof UploadedFile,
+    value: any,
+  ) => {
+    setUploadedFiles((prev) =>
+      prev.map((file) => {
+        if (file.id === id) {
+          const updated = { ...file, [property]: value };
+          if (
+            property === "material" ||
+            property === "finish" ||
+            property === "quantity"
+          ) {
+            updated.estimatedCost = calculateEstimatedCost(
+              file.file,
+              property === "material" ? value : file.material,
+              property === "finish" ? value : file.finish,
+              property === "quantity" ? value : file.quantity,
+            );
+          }
+          return updated;
         }
-        return updated;
-      }
-      return file;
-    }));
+        return file;
+      }),
+    );
   };
 
-  const totalCost = uploadedFiles.reduce((sum, file) => sum + file.estimatedCost, 0);
+  const totalCost = uploadedFiles.reduce(
+    (sum, file) => sum + file.estimatedCost,
+    0,
+  );
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -155,7 +198,8 @@ export default function Index() {
               Instant 3D Printing Quotation
             </h1>
             <p className="mt-6 text-xl text-gray-600 max-w-3xl mx-auto">
-              Upload your CAD files and get an instant price estimate for your 3D printing project.
+              Upload your CAD files and get an instant price estimate for your
+              3D printing project.
             </p>
             <div className="mt-10">
               <Button
@@ -184,7 +228,9 @@ export default function Index() {
             <div
               className={cn(
                 "border-2 border-dashed rounded-lg p-8 text-center transition-colors",
-                isDragOver ? "border-[#2563eb] bg-blue-50" : "border-gray-300 hover:border-gray-400"
+                isDragOver
+                  ? "border-[#2563eb] bg-blue-50"
+                  : "border-gray-300 hover:border-gray-400",
               )}
               onDrop={handleDrop}
               onDragOver={handleDragOver}
@@ -203,7 +249,9 @@ export default function Index() {
                 multiple
                 accept=".stl,.step,.obj,.3mf,.ply"
                 className="hidden"
-                onChange={(e) => e.target.files && handleFileUpload(e.target.files)}
+                onChange={(e) =>
+                  e.target.files && handleFileUpload(e.target.files)
+                }
               />
             </div>
           </CardContent>
@@ -221,14 +269,30 @@ export default function Index() {
                 <table className="w-full">
                   <thead>
                     <tr className="border-b border-gray-200">
-                      <th className="text-left py-3 px-2 font-medium text-gray-700">#</th>
-                      <th className="text-left py-3 px-2 font-medium text-gray-700">File Name</th>
-                      <th className="text-left py-3 px-2 font-medium text-gray-700">Preview</th>
-                      <th className="text-left py-3 px-2 font-medium text-gray-700">Material</th>
-                      <th className="text-left py-3 px-2 font-medium text-gray-700">Finish</th>
-                      <th className="text-left py-3 px-2 font-medium text-gray-700">Qty</th>
-                      <th className="text-left py-3 px-2 font-medium text-gray-700">Cost</th>
-                      <th className="text-left py-3 px-2 font-medium text-gray-700">Action</th>
+                      <th className="text-left py-3 px-2 font-medium text-gray-700">
+                        #
+                      </th>
+                      <th className="text-left py-3 px-2 font-medium text-gray-700">
+                        File Name
+                      </th>
+                      <th className="text-left py-3 px-2 font-medium text-gray-700">
+                        Preview
+                      </th>
+                      <th className="text-left py-3 px-2 font-medium text-gray-700">
+                        Material
+                      </th>
+                      <th className="text-left py-3 px-2 font-medium text-gray-700">
+                        Finish
+                      </th>
+                      <th className="text-left py-3 px-2 font-medium text-gray-700">
+                        Qty
+                      </th>
+                      <th className="text-left py-3 px-2 font-medium text-gray-700">
+                        Cost
+                      </th>
+                      <th className="text-left py-3 px-2 font-medium text-gray-700">
+                        Action
+                      </th>
                     </tr>
                   </thead>
                   <tbody>
@@ -274,14 +338,19 @@ export default function Index() {
                         <td className="py-4 px-2">
                           <Select
                             value={file.material}
-                            onValueChange={(value) => updateFileProperty(file.id, 'material', value)}
+                            onValueChange={(value) =>
+                              updateFileProperty(file.id, "material", value)
+                            }
                           >
                             <SelectTrigger className="w-24">
                               <SelectValue />
                             </SelectTrigger>
                             <SelectContent>
                               {MATERIALS.map((material) => (
-                                <SelectItem key={material.value} value={material.value}>
+                                <SelectItem
+                                  key={material.value}
+                                  value={material.value}
+                                >
                                   {material.label}
                                 </SelectItem>
                               ))}
@@ -291,14 +360,19 @@ export default function Index() {
                         <td className="py-4 px-2">
                           <Select
                             value={file.finish}
-                            onValueChange={(value) => updateFileProperty(file.id, 'finish', value)}
+                            onValueChange={(value) =>
+                              updateFileProperty(file.id, "finish", value)
+                            }
                           >
                             <SelectTrigger className="w-28">
                               <SelectValue />
                             </SelectTrigger>
                             <SelectContent>
                               {FINISHES.map((finish) => (
-                                <SelectItem key={finish.value} value={finish.value}>
+                                <SelectItem
+                                  key={finish.value}
+                                  value={finish.value}
+                                >
                                   {finish.label}
                                 </SelectItem>
                               ))}
@@ -310,7 +384,13 @@ export default function Index() {
                             type="number"
                             min="1"
                             value={file.quantity}
-                            onChange={(e) => updateFileProperty(file.id, 'quantity', parseInt(e.target.value) || 1)}
+                            onChange={(e) =>
+                              updateFileProperty(
+                                file.id,
+                                "quantity",
+                                parseInt(e.target.value) || 1,
+                              )
+                            }
                             className="w-16"
                           />
                         </td>
@@ -386,59 +466,75 @@ export default function Index() {
                           </div>
                         </DialogContent>
                       </Dialog>
-                      
+
                       <div className="flex-1 space-y-2">
                         <div className="flex items-center space-x-2">
                           <span className="text-sm font-medium">Material:</span>
                           <Select
                             value={file.material}
-                            onValueChange={(value) => updateFileProperty(file.id, 'material', value)}
+                            onValueChange={(value) =>
+                              updateFileProperty(file.id, "material", value)
+                            }
                           >
                             <SelectTrigger className="w-20">
                               <SelectValue />
                             </SelectTrigger>
                             <SelectContent>
                               {MATERIALS.map((material) => (
-                                <SelectItem key={material.value} value={material.value}>
+                                <SelectItem
+                                  key={material.value}
+                                  value={material.value}
+                                >
                                   {material.label}
                                 </SelectItem>
                               ))}
                             </SelectContent>
                           </Select>
                         </div>
-                        
+
                         <div className="flex items-center space-x-2">
                           <span className="text-sm font-medium">Finish:</span>
                           <Select
                             value={file.finish}
-                            onValueChange={(value) => updateFileProperty(file.id, 'finish', value)}
+                            onValueChange={(value) =>
+                              updateFileProperty(file.id, "finish", value)
+                            }
                           >
                             <SelectTrigger className="w-24">
                               <SelectValue />
                             </SelectTrigger>
                             <SelectContent>
                               {FINISHES.map((finish) => (
-                                <SelectItem key={finish.value} value={finish.value}>
+                                <SelectItem
+                                  key={finish.value}
+                                  value={finish.value}
+                                >
                                   {finish.label}
                                 </SelectItem>
                               ))}
                             </SelectContent>
                           </Select>
                         </div>
-                        
+
                         <div className="flex items-center space-x-2">
                           <span className="text-sm font-medium">Qty:</span>
                           <Input
                             type="number"
                             min="1"
                             value={file.quantity}
-                            onChange={(e) => updateFileProperty(file.id, 'quantity', parseInt(e.target.value) || 1)}
+                            onChange={(e) =>
+                              updateFileProperty(
+                                file.id,
+                                "quantity",
+                                parseInt(e.target.value) || 1,
+                              )
+                            }
                             className="w-16"
                           />
                         </div>
                       </div>
                     </div>
-                    
+
                     <div className="text-right">
                       <span className="text-lg font-bold text-[#2563eb]">
                         ${file.estimatedCost.toFixed(2)}
@@ -467,15 +563,20 @@ export default function Index() {
                   <div className="flex justify-between items-center">
                     <span className="text-gray-600">Total items:</span>
                     <span className="font-medium">
-                      {uploadedFiles.reduce((sum, file) => sum + file.quantity, 0)}
+                      {uploadedFiles.reduce(
+                        (sum, file) => sum + file.quantity,
+                        0,
+                      )}
                     </span>
                   </div>
                   <div className="flex justify-between items-center text-lg font-bold">
                     <span>Total estimated cost:</span>
-                    <span className="text-[#2563eb]">${totalCost.toFixed(2)}</span>
+                    <span className="text-[#2563eb]">
+                      ${totalCost.toFixed(2)}
+                    </span>
                   </div>
                 </div>
-                
+
                 <div className="space-y-3">
                   <Button className="w-full bg-[#2563eb] hover:bg-[#1d4ed8]">
                     <Download className="mr-2 h-4 w-4" />
