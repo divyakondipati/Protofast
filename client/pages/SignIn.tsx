@@ -146,27 +146,31 @@ export default function SignIn() {
 
   const handleOtpLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     const identifierError = validateIdentifier(loginData.identifier);
     if (identifierError) {
       setErrors({ identifier: identifierError });
       return;
     }
-    
+
     setIsLoading(true);
-    
+
     try {
-      // Simulate sending OTP
-      await new Promise(resolve => setTimeout(resolve, 1000));
-      
-      setOtpData(prev => ({ ...prev, identifier: loginData.identifier }));
-      setStep('otp');
-      startOtpTimer();
-      
-      console.log("Sending OTP to:", loginData.identifier);
-      
+      const response = await sendOTP({
+        identifier: loginData.identifier,
+        purpose: 'login'
+      });
+
+      if (response.success) {
+        setOtpData(prev => ({ ...prev, identifier: loginData.identifier }));
+        setStep('otp');
+        startOtpTimer();
+      } else {
+        setErrors({ submit: response.error || "Failed to send OTP. Please try again." });
+      }
+
     } catch (error) {
-      setErrors({ submit: "Failed to send OTP. Please try again." });
+      setErrors({ submit: error instanceof Error ? error.message : "Failed to send OTP. Please try again." });
     } finally {
       setIsLoading(false);
     }
