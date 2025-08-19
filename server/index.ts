@@ -29,5 +29,13 @@ export function createServer() {
   app.get("/api/demo", handleDemo);
   app.post("/api/calculate-volume", handleVolumeCalculation);
 
+  // Authentication routes
+  app.post("/api/auth/signup", handleSignUp);
+  app.post("/api/auth/signin", handleSignIn);
+  app.post("/api/auth/send-otp", handleSendOTP);
+  app.post("/api/auth/verify-otp", handleVerifyOTP);
+  app.post("/api/auth/signout", handleSignOut);
+  app.get("/api/auth/profile", handleGetProfile);
+
   return app;
 }
