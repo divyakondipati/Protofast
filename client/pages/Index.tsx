@@ -544,6 +544,30 @@ export default function Index() {
 
                       <div className="flex-1 space-y-2">
                         <div className="flex items-center space-x-2">
+                          <span className="text-sm font-medium">Print Type:</span>
+                          <Select
+                            value={file.printType}
+                            onValueChange={(value) =>
+                              updateFileProperty(file.id, "printType", value)
+                            }
+                          >
+                            <SelectTrigger className="w-20">
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {PRINT_TYPES.map((printType) => (
+                                <SelectItem
+                                  key={printType.value}
+                                  value={printType.value}
+                                >
+                                  {printType.label}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        </div>
+
+                        <div className="flex items-center space-x-2">
                           <span className="text-sm font-medium">Material:</span>
                           <Select
                             value={file.material}
@@ -551,11 +575,11 @@ export default function Index() {
                               updateFileProperty(file.id, "material", value)
                             }
                           >
-                            <SelectTrigger className="w-20">
+                            <SelectTrigger className="w-32">
                               <SelectValue />
                             </SelectTrigger>
                             <SelectContent>
-                              {MATERIALS.map((material) => (
+                              {(MATERIALS[file.printType as keyof typeof MATERIALS] || []).map((material) => (
                                 <SelectItem
                                   key={material.value}
                                   value={material.value}
