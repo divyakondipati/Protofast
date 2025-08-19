@@ -139,23 +139,33 @@ export default function SignUp() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     if (!validateForm()) return;
-    
+
     setIsLoading(true);
-    
+
     try {
-      // Simulate API call for now
-      await new Promise(resolve => setTimeout(resolve, 1500));
-      
-      setSuccessMessage("Registration successful! Please verify your mobile number.");
-      setStep('otp');
-      
-      // In real implementation, this would trigger OTP sending
-      console.log("Sending OTP to:", formData.mobile);
-      
+      const signUpData = {
+        fullName: formData.fullName,
+        mobile: formData.mobile,
+        email: formData.email,
+        userType: formData.userType as 'individual' | 'company' | undefined,
+        address: formData.address || undefined,
+        pinCode: formData.pinCode || undefined,
+        password: formData.password,
+      };
+
+      const response = await signUp(signUpData);
+
+      if (response.success) {
+        setSuccessMessage("Registration successful! Please verify your mobile number.");
+        setStep('otp');
+      } else {
+        setErrors({ submit: response.error || "Registration failed. Please try again." });
+      }
+
     } catch (error) {
-      setErrors({ submit: "Registration failed. Please try again." });
+      setErrors({ submit: error instanceof Error ? error.message : "Registration failed. Please try again." });
     } finally {
       setIsLoading(false);
     }
