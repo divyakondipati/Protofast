@@ -116,6 +116,41 @@ export default function Index() {
     });
   };
 
+  const calculateVolumeFromAPI = async (file: File): Promise<{volume: number, method: 'calculated' | 'estimated'}> => {
+    try {
+      const formData = new FormData();
+      formData.append('file', file);
+
+      const response = await fetch('/api/calculate-volume', {
+        method: 'POST',
+        body: formData,
+      });
+
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+
+      const data: VolumeCalculationResponse = await response.json();
+
+      if (!data.success) {
+        throw new Error(data.message || 'Volume calculation failed');
+      }
+
+      return {
+        volume: data.volume,
+        method: data.method
+      };
+    } catch (error) {
+      console.error('Volume calculation error:', error);
+      // Fallback: estimate volume based on file size
+      const estimatedVolume = (file.size / 1024) * 45; // Rough estimation
+      return {
+        volume: Math.round(estimatedVolume * 100) / 100,
+        method: 'estimated'
+      };
+    }
+  };
+
   const calculateEstimatedCost = (
     file: File,
     printType: string,
