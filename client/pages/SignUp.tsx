@@ -26,6 +26,7 @@ interface FormErrors {
 
 export default function SignUp() {
   const navigate = useNavigate();
+  const { signUp, sendOTP } = useAuth();
   const [formData, setFormData] = useState<FormData>({
     fullName: "",
     mobile: "",
