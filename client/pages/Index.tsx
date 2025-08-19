@@ -152,24 +152,44 @@ export default function Index() {
   };
 
   const calculateEstimatedCost = (
-    file: File,
+    volume: number,
     printType: string,
     material: string,
     finish: string,
     quantity: number,
   ): number => {
-    const basePrice = (file.size / 1024 / 1024) * 5; // $5 per MB as base
+    // Volume-based pricing: price per cubic centimeter
+    const volumeInCm3 = volume / 1000; // Convert from mm³ to cm³
+
+    // Base price per cm³ varies by print type
+    let basePricePerCm3: number;
+    switch (printType) {
+      case 'fdm':
+        basePricePerCm3 = 0.50; // $0.50 per cm³ for FDM
+        break;
+      case 'sla':
+        basePricePerCm3 = 1.20; // $1.20 per cm³ for SLA
+        break;
+      case 'metal':
+        basePricePerCm3 = 8.00; // $8.00 per cm³ for metal printing
+        break;
+      default:
+        basePricePerCm3 = 0.50;
+    }
+
+    const basePrice = volumeInCm3 * basePricePerCm3;
     const materialData = MATERIALS[printType as keyof typeof MATERIALS]?.find(
       (m) => m.value === material,
     );
     const materialMultiplier = materialData?.priceMultiplier || 1;
     const finishMultiplier =
       FINISHES.find((f) => f.value === finish)?.priceMultiplier || 1;
-    return (
-      Math.round(
-        basePrice * materialMultiplier * finishMultiplier * quantity * 100,
-      ) / 100
-    );
+
+    // Add minimum price to cover setup costs
+    const minPrice = printType === 'metal' ? 25.00 : printType === 'sla' ? 8.00 : 5.00;
+    const calculatedPrice = basePrice * materialMultiplier * finishMultiplier * quantity;
+
+    return Math.round(Math.max(calculatedPrice, minPrice) * 100) / 100;
   };
 
   const handleFileUpload = async (files: FileList) => {
