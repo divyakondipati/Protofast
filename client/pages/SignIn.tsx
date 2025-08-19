@@ -27,6 +27,7 @@ interface FormErrors {
 
 export default function SignIn() {
   const navigate = useNavigate();
+  const { signIn, sendOTP, verifyOTP } = useAuth();
   const [loginMethod, setLoginMethod] = useState<'password' | 'otp'>('password');
   const [step, setStep] = useState<'login' | 'otp' | 'forgot'>('login');
   const [showPassword, setShowPassword] = useState(false);
