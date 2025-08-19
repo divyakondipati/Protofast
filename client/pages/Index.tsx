@@ -74,6 +74,7 @@ const FINISHES = [
 ];
 
 export default function Index() {
+  const { user, isAuthenticated, signOut } = useAuth();
   const [uploadedFiles, setUploadedFiles] = useState<UploadedFile[]>([]);
   const [isDragOver, setIsDragOver] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
