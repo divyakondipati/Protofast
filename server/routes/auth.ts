@@ -159,9 +159,12 @@ const findUserByIdentifier = (identifier: string): User | undefined => {
 
 const checkWeakPassword = (password: string): boolean => {
   const weakPasswords = ['123456', 'password', 'abcdef', '111111', '123123', 'qwerty'];
-  return weakPasswords.includes(password.toLowerCase()) || 
+  return weakPasswords.includes(password.toLowerCase()) ||
          !/(?=.*[a-zA-Z])(?=.*\d)/.test(password);
 };
+
+// Initialize default users
+createDefaultUsers();
 
 // API Handlers
 export const handleSignUp: RequestHandler = async (req, res) => {
