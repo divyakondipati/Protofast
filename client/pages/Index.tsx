@@ -315,6 +315,9 @@ export default function Index() {
                         Preview
                       </th>
                       <th className="text-left py-3 px-2 font-medium text-gray-700">
+                        Print Type
+                      </th>
+                      <th className="text-left py-3 px-2 font-medium text-gray-700">
                         Material
                       </th>
                       <th className="text-left py-3 px-2 font-medium text-gray-700">
