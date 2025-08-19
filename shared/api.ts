@@ -10,3 +10,17 @@
 export interface DemoResponse {
   message: string;
 }
+
+/**
+ * Volume calculation API types
+ */
+export interface VolumeCalculationResponse {
+  success: boolean;
+  fileName: string;
+  fileSize: number;
+  volume: number;
+  unit: string;
+  method: 'calculated' | 'estimated';
+  error?: string;
+  message?: string;
+}
