@@ -114,13 +114,16 @@ export default function Index() {
 
   const calculateEstimatedCost = (
     file: File,
+    printType: string,
     material: string,
     finish: string,
     quantity: number,
   ): number => {
     const basePrice = (file.size / 1024 / 1024) * 5; // $5 per MB as base
-    const materialMultiplier =
-      MATERIALS.find((m) => m.value === material)?.priceMultiplier || 1;
+    const materialData = MATERIALS[printType as keyof typeof MATERIALS]?.find(
+      (m) => m.value === material,
+    );
+    const materialMultiplier = materialData?.priceMultiplier || 1;
     const finishMultiplier =
       FINISHES.find((f) => f.value === finish)?.priceMultiplier || 1;
     return (
