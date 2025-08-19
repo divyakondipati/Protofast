@@ -310,7 +310,7 @@ export default function Index() {
             property === "quantity"
           ) {
             updated.estimatedCost = calculateEstimatedCost(
-              file.file,
+              updated.volume,
               property === "printType" ? value : updated.printType,
               property === "material" ? value : updated.material,
               property === "finish" ? value : updated.finish,
