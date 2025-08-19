@@ -612,6 +612,18 @@ export default function Index() {
                           <p className="text-sm text-gray-500">
                             {(file.file.size / 1024 / 1024).toFixed(2)} MB
                           </p>
+                          <p className="text-xs text-gray-400">
+                            {file.isCalculatingVolume ? (
+                              <span className="inline-flex items-center">
+                                <div className="animate-spin rounded-full h-3 w-3 border-b-2 border-blue-600 mr-1"></div>
+                                Calculating volume...
+                              </span>
+                            ) : (
+                              <span>
+                                {file.volume.toFixed(1)} mm³ ({file.volumeMethod})
+                              </span>
+                            )}
+                          </p>
                         </div>
                       </div>
                       <Button
