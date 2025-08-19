@@ -150,9 +150,18 @@ export const handleSignUp: RequestHandler = async (req, res) => {
       attempts: 0,
       purpose: 'registration',
     });
-    
-    // In production, send actual OTP via SMS/Email
-    console.log(`OTP for ${validatedData.mobile}: ${otp}`);
+
+    // Send OTP via SMS
+    const smsResult = await otpService.sendSMS(validatedData.mobile, otp, 'registration');
+    if (!smsResult.success) {
+      console.warn('Failed to send SMS OTP:', smsResult.error);
+    }
+
+    // Also send OTP via email as backup
+    const emailResult = await otpService.sendEmail(validatedData.email, otp, 'registration');
+    if (!emailResult.success) {
+      console.warn('Failed to send email OTP:', emailResult.error);
+    }
     
     res.json({
       success: true,
