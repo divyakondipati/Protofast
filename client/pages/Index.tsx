@@ -797,6 +797,15 @@ export default function Index() {
                       )}
                     </span>
                   </div>
+                  <div className="flex justify-between items-center">
+                    <span className="text-gray-600">Total volume:</span>
+                    <span className="font-medium">
+                      {uploadedFiles.reduce(
+                        (sum, file) => sum + (file.volume * file.quantity),
+                        0,
+                      ).toFixed(1)} mm³
+                    </span>
+                  </div>
                   <div className="flex justify-between items-center text-lg font-bold">
                     <span>Total estimated cost:</span>
                     <span className="text-[#2563eb]">
