@@ -204,7 +204,8 @@ export default function Index() {
         const id =
           Date.now().toString() + Math.random().toString(36).substr(2, 9);
 
-        newFiles.push({
+        // Create initial file object with placeholder volume
+        const initialFile: UploadedFile = {
           id,
           file,
           thumbnail,
@@ -212,8 +213,13 @@ export default function Index() {
           material: "pla",
           finish: "standard",
           quantity: 1,
-          estimatedCost: calculateEstimatedCost(file, "fdm", "pla", "standard", 1),
-        });
+          volume: 0,
+          volumeMethod: 'estimated',
+          estimatedCost: 5.00, // Minimum price while calculating
+          isCalculatingVolume: true,
+        };
+
+        newFiles.push(initialFile);
       }
     }
 
