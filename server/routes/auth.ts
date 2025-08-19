@@ -37,6 +37,66 @@ const users: Map<string, User> = new Map();
 const otpStore: Map<string, OTPData> = new Map();
 const sessions: Map<string, Session> = new Map();
 
+// Create default test users for development
+const createDefaultUsers = () => {
+  const defaultPassword = "123456";
+  const passwordHash = hashPassword(defaultPassword);
+
+  const testUsers = [
+    {
+      id: "user-1",
+      fullName: "Test User One",
+      mobile: "7683999988",
+      email: "test1@example.com",
+      userType: "individual" as const,
+      passwordHash,
+      isVerified: true,
+      createdAt: new Date(),
+    },
+    {
+      id: "user-2",
+      fullName: "Test User Two",
+      mobile: "8904144988",
+      email: "test2@example.com",
+      userType: "company" as const,
+      passwordHash,
+      isVerified: true,
+      createdAt: new Date(),
+    },
+    {
+      id: "user-3",
+      fullName: "John Doe",
+      mobile: "9876543210",
+      email: "john.doe@example.com",
+      userType: "individual" as const,
+      passwordHash,
+      isVerified: true,
+      createdAt: new Date(),
+    },
+    {
+      id: "user-4",
+      fullName: "Jane Smith",
+      mobile: "8765432109",
+      email: "jane.smith@example.com",
+      userType: "company" as const,
+      passwordHash,
+      isVerified: true,
+      createdAt: new Date(),
+    }
+  ];
+
+  testUsers.forEach(user => {
+    users.set(user.id, user);
+  });
+
+  console.log('✅ Default test users created:');
+  console.log('📱 Mobile: 7683999988 | 📧 Email: test1@example.com | 🔑 Password: 123456');
+  console.log('📱 Mobile: 8904144988 | 📧 Email: test2@example.com | 🔑 Password: 123456');
+  console.log('📱 Mobile: 9876543210 | 📧 Email: john.doe@example.com | 🔑 Password: 123456');
+  console.log('📱 Mobile: 8765432109 | 📧 Email: jane.smith@example.com | 🔑 Password: 123456');
+  console.log('💡 Use any of these credentials to sign in during development');
+};
+
 // Validation schemas
 const signUpSchema = z.object({
   fullName: z.string().min(3, "Full name must be at least 3 characters").regex(/^[a-zA-Z\s]+$/, "Full name should contain only letters and spaces"),
