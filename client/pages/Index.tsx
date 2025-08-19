@@ -35,7 +35,10 @@ interface UploadedFile {
   material: string;
   finish: string;
   quantity: number;
+  volume: number; // in cubic mm
+  volumeMethod: 'calculated' | 'estimated';
   estimatedCost: number;
+  isCalculatingVolume?: boolean;
 }
 
 const PRINT_TYPES = [
