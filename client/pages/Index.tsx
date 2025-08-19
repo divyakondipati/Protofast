@@ -30,19 +30,36 @@ interface UploadedFile {
   id: string;
   file: File;
   thumbnail: string;
+  printType: string;
   material: string;
   finish: string;
   quantity: number;
   estimatedCost: number;
 }
 
-const MATERIALS = [
-  { value: "pla", label: "PLA", priceMultiplier: 1.0 },
-  { value: "abs", label: "ABS", priceMultiplier: 1.2 },
-  { value: "petg", label: "PETG", priceMultiplier: 1.5 },
-  { value: "resin", label: "Resin", priceMultiplier: 2.0 },
-  { value: "nylon", label: "Nylon", priceMultiplier: 2.5 },
+const PRINT_TYPES = [
+  { value: "fdm", label: "FDM" },
+  { value: "sla", label: "SLA" },
+  { value: "metal", label: "Metal" },
 ];
+
+const MATERIALS = {
+  fdm: [
+    { value: "pla", label: "PLA", priceMultiplier: 1.0 },
+    { value: "abs", label: "ABS", priceMultiplier: 1.2 },
+    { value: "petg", label: "PETG", priceMultiplier: 1.5 },
+  ],
+  sla: [
+    { value: "abs_alike", label: "ABS Alike", priceMultiplier: 2.0 },
+    { value: "clear_transparent", label: "Clear Transparent", priceMultiplier: 2.2 },
+    { value: "black_8k_brittle", label: "Black 8K Brittle", priceMultiplier: 2.5 },
+  ],
+  metal: [
+    { value: "stainless_steel", label: "Stainless Steel", priceMultiplier: 8.0 },
+    { value: "aluminum", label: "Aluminum", priceMultiplier: 6.0 },
+    { value: "titanium", label: "Titanium", priceMultiplier: 12.0 },
+  ],
+};
 
 const FINISHES = [
   { value: "standard", label: "Standard", priceMultiplier: 1.0 },
