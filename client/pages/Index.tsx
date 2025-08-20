@@ -874,13 +874,22 @@ export default function Index() {
                       {uploadedFiles.reduce(
                         (sum, file) => sum + (file.volume * file.quantity),
                         0,
-                      ).toFixed(1)} mm³
+                      ).toFixed(2)} cm³
+                    </span>
+                  </div>
+                  <div className="flex justify-between items-center">
+                    <span className="text-gray-600">Total weight:</span>
+                    <span className="font-medium">
+                      {uploadedFiles.reduce(
+                        (sum, file) => sum + (file.weight * file.quantity),
+                        0,
+                      ).toFixed(2)} g
                     </span>
                   </div>
                   <div className="flex justify-between items-center text-lg font-bold">
                     <span>Total estimated cost:</span>
                     <span className="text-[#2563eb]">
-                      ${totalCost.toFixed(2)}
+                      ₹{totalCost.toLocaleString('en-IN')}
                     </span>
                   </div>
                 </div>
