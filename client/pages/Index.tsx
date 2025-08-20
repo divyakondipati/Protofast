@@ -158,45 +158,38 @@ export default function Index() {
     }
   };
 
+  const calculateWeight = (volume: number, printType: string, material: string): number => {
+    const materialData = MATERIALS[printType as keyof typeof MATERIALS]?.find(
+      (m) => m.value === material,
+    );
+    const density = materialData?.density || 1.175; // Default to ABS density
+
+    // Weight = volume (cm³) × density (g/cm³)
+    return Math.round(volume * density * 100) / 100; // Round to 2 decimal places
+  };
+
   const calculateEstimatedCost = (
     volume: number,
+    weight: number,
     printType: string,
     material: string,
     finish: string,
     quantity: number,
   ): number => {
-    // Volume-based pricing: price per cubic centimeter
-    const volumeInCm3 = volume / 1000; // Convert from mm³ to cm³
-
-    // Base price per cm³ varies by print type
-    let basePricePerCm3: number;
-    switch (printType) {
-      case 'fdm':
-        basePricePerCm3 = 0.50; // $0.50 per cm³ for FDM
-        break;
-      case 'sla':
-        basePricePerCm3 = 1.20; // $1.20 per cm³ for SLA
-        break;
-      case 'metal':
-        basePricePerCm3 = 8.00; // $8.00 per cm³ for metal printing
-        break;
-      default:
-        basePricePerCm3 = 0.50;
-    }
-
-    const basePrice = volumeInCm3 * basePricePerCm3;
+    // Weight-based pricing in INR
     const materialData = MATERIALS[printType as keyof typeof MATERIALS]?.find(
       (m) => m.value === material,
     );
-    const materialMultiplier = materialData?.priceMultiplier || 1;
-    const finishMultiplier =
-      FINISHES.find((f) => f.value === finish)?.priceMultiplier || 1;
+    const pricePerGram = materialData?.pricePerGram || 12; // Default to ABS price
 
-    // Add minimum price to cover setup costs
-    const minPrice = printType === 'metal' ? 25.00 : printType === 'sla' ? 8.00 : 5.00;
-    const calculatedPrice = basePrice * materialMultiplier * finishMultiplier * quantity;
+    const materialCost = weight * pricePerGram;
+    const finishMultiplier = FINISHES.find((f) => f.value === finish)?.priceMultiplier || 1;
 
-    return Math.round(Math.max(calculatedPrice, minPrice) * 100) / 100;
+    // Add minimum price to cover setup costs (in INR)
+    const minPrice = printType === 'metal' ? 500 : printType === 'sla' ? 200 : 100;
+    const calculatedPrice = materialCost * finishMultiplier * quantity;
+
+    return Math.round(Math.max(calculatedPrice, minPrice));
   };
 
   const handleFileUpload = async (files: FileList) => {
