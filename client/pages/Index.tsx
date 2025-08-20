@@ -651,7 +651,7 @@ export default function Index() {
                           />
                         </td>
                         <td className="py-4 px-2 font-medium">
-                          ${file.estimatedCost.toFixed(2)}
+                          ₹{file.estimatedCost.toLocaleString('en-IN')}
                         </td>
                         <td className="py-4 px-2">
                           <Button
