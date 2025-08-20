@@ -74,6 +74,12 @@ export default function Admin() {
   const [errors, setErrors] = useState<{[key: string]: string}>({});
   const [isLoading, setIsLoading] = useState(false);
 
+  // Minimum price settings
+  const [minimumPriceSettings, setMinimumPriceSettings] = useState<MinimumPriceSettings>(() => {
+    const saved = localStorage.getItem('minimumPriceSettings');
+    return saved ? JSON.parse(saved) : { enabled: true, amount: 200 };
+  });
+
   // Check if user is admin (for demo, any authenticated user is admin)
   const isAdmin = isAuthenticated && user;
 
