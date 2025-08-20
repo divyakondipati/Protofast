@@ -45,6 +45,22 @@ interface UploadedFile {
   isCalculatingVolume?: boolean;
 }
 
+interface ClientInfo {
+  name: string;
+  gstNumber: string;
+  billingAddress: string;
+  shippingAddress: string;
+  sameAsbilling: boolean;
+}
+
+interface QuotationCharges {
+  cgst: number; // percentage
+  sgst: number; // percentage
+  igst: number; // percentage
+  packagingCharges: number; // fixed amount
+  courierCharges: number; // fixed amount
+}
+
 const PRINT_TYPES = [
   { value: "fdm", label: "FDM" },
   { value: "sla", label: "SLA" },
