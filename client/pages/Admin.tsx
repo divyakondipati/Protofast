@@ -441,20 +441,25 @@ export default function Admin() {
                 <h4 className="font-medium text-gray-900">Minimum Price Control</h4>
 
                 <div className="space-y-4 p-4 border rounded-lg">
-                  <div className="flex items-center space-x-3">
-                    <input
-                      type="checkbox"
-                      id="minimumPriceEnabled"
-                      checked={minimumPriceSettings.enabled}
-                      onChange={(e) => handleMinimumPriceUpdate({
-                        ...minimumPriceSettings,
-                        enabled: e.target.checked
-                      })}
-                      className="rounded"
-                    />
-                    <Label htmlFor="minimumPriceEnabled" className="font-medium">
-                      Enable minimum price per part
-                    </Label>
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center space-x-3">
+                      <input
+                        type="checkbox"
+                        id="minimumPriceEnabled"
+                        checked={minimumPriceSettings.enabled}
+                        onChange={(e) => handleMinimumPriceUpdate({
+                          ...minimumPriceSettings,
+                          enabled: e.target.checked
+                        })}
+                        className="rounded"
+                      />
+                      <Label htmlFor="minimumPriceEnabled" className="font-medium">
+                        Enable minimum price per part
+                      </Label>
+                    </div>
+                    <Badge variant={minimumPriceSettings.enabled ? "default" : "secondary"}>
+                      {minimumPriceSettings.enabled ? "ON" : "OFF"}
+                    </Badge>
                   </div>
 
                   <div className="space-y-2">
