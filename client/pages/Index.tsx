@@ -37,7 +37,8 @@ interface UploadedFile {
   material: string;
   finish: string;
   quantity: number;
-  volume: number; // in cubic mm
+  volume: number; // in cubic cm
+  weight: number; // in grams
   volumeMethod: 'calculated' | 'estimated';
   estimatedCost: number;
   isCalculatingVolume?: boolean;
