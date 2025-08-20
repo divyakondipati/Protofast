@@ -196,6 +196,11 @@ export default function Admin() {
     setEditingMaterial(null);
   };
 
+  const handleMinimumPriceUpdate = (settings: MinimumPriceSettings) => {
+    setMinimumPriceSettings(settings);
+    localStorage.setItem('minimumPriceSettings', JSON.stringify(settings));
+  };
+
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Header */}
