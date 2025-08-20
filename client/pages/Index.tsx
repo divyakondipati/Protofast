@@ -252,7 +252,7 @@ export default function Index() {
     const finishMultiplier = FINISHES.find((f) => f.value === finish)?.priceMultiplier || 1;
 
     // Add minimum price to cover setup costs (in INR)
-    const minPrice = printType === 'metal' ? 500 : printType === 'sla' ? 200 : 100;
+    const minPrice = 200; // Minimum ₹200 per part as requested
     const calculatedPrice = materialCost * finishMultiplier * quantity;
 
     return Math.round(Math.max(calculatedPrice, minPrice));
