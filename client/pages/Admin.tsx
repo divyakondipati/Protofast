@@ -1,0 +1,457 @@
+import { useState, useEffect } from "react";
+import { Link } from "react-router-dom";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Badge } from "@/components/ui/badge";
+import { Trash2, Plus, Edit, Save, X, ArrowLeft, Settings } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { useAuth } from "@/hooks/useAuth";
+
+interface Material {
+  value: string;
+  label: string;
+  density: number;
+  pricePerGram: number;
+}
+
+interface MaterialsByType {
+  fdm: Material[];
+  sla: Material[];
+  metal: Material[];
+}
+
+const INITIAL_MATERIALS: MaterialsByType = {
+  fdm: [
+    { value: "pla", label: "PLA", density: 1.24, pricePerGram: 8 },
+    { value: "abs", label: "ABS", density: 1.175, pricePerGram: 12 },
+    { value: "petg", label: "PETG", density: 1.27, pricePerGram: 15 },
+  ],
+  sla: [
+    { value: "abs_alike", label: "ABS Alike", density: 1.1, pricePerGram: 12 },
+    { value: "clear_transparent", label: "Clear Transparent", density: 1.05, pricePerGram: 12 },
+    { value: "black_8k_brittle", label: "Black 8K Brittle", density: 1.15, pricePerGram: 12 },
+  ],
+  metal: [
+    { value: "stainless_steel", label: "Stainless Steel", density: 7.9, pricePerGram: 180 },
+    { value: "aluminum", label: "Aluminum", density: 2.7, pricePerGram: 120 },
+    { value: "titanium", label: "Titanium", density: 4.5, pricePerGram: 850 },
+  ],
+};
+
+interface NewMaterial {
+  value: string;
+  label: string;
+  density: string;
+  pricePerGram: string;
+  printType: string;
+}
+
+export default function Admin() {
+  const { user, isAuthenticated } = useAuth();
+  const [materials, setMaterials] = useState<MaterialsByType>(INITIAL_MATERIALS);
+  const [editingMaterial, setEditingMaterial] = useState<{
+    printType: string;
+    index: number;
+    material: Material;
+  } | null>(null);
+  const [showAddDialog, setShowAddDialog] = useState(false);
+  const [newMaterial, setNewMaterial] = useState<NewMaterial>({
+    value: "",
+    label: "",
+    density: "",
+    pricePerGram: "",
+    printType: "fdm",
+  });
+  const [errors, setErrors] = useState<{[key: string]: string}>({});
+  const [isLoading, setIsLoading] = useState(false);
+
+  // Check if user is admin (for demo, any authenticated user is admin)
+  const isAdmin = isAuthenticated && user;
+
+  if (!isAdmin) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <Card className="max-w-md w-full">
+          <CardHeader className="text-center">
+            <CardTitle className="text-2xl">Admin Access Required</CardTitle>
+            <CardDescription>
+              Please sign in with admin credentials to access this page
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <Link to="/signin">
+              <Button className="w-full">Sign In</Button>
+            </Link>
+            <Link to="/">
+              <Button variant="outline" className="w-full">
+                <ArrowLeft className="w-4 h-4 mr-2" />
+                Back to Home
+              </Button>
+            </Link>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
+  const validateMaterial = (material: NewMaterial): boolean => {
+    const newErrors: {[key: string]: string} = {};
+    
+    if (!material.value.trim()) newErrors.value = "Material ID is required";
+    if (!material.label.trim()) newErrors.label = "Material name is required";
+    if (!material.density || isNaN(parseFloat(material.density)) || parseFloat(material.density) <= 0) {
+      newErrors.density = "Valid density is required";
+    }
+    if (!material.pricePerGram || isNaN(parseFloat(material.pricePerGram)) || parseFloat(material.pricePerGram) <= 0) {
+      newErrors.pricePerGram = "Valid price is required";
+    }
+
+    // Check for duplicate material IDs
+    const existingMaterial = materials[material.printType as keyof MaterialsByType]?.find(
+      m => m.value === material.value
+    );
+    if (existingMaterial) {
+      newErrors.value = "Material ID already exists";
+    }
+
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
+
+  const handleAddMaterial = () => {
+    if (!validateMaterial(newMaterial)) return;
+
+    const materialToAdd: Material = {
+      value: newMaterial.value,
+      label: newMaterial.label,
+      density: parseFloat(newMaterial.density),
+      pricePerGram: parseFloat(newMaterial.pricePerGram),
+    };
+
+    setMaterials(prev => ({
+      ...prev,
+      [newMaterial.printType]: [...prev[newMaterial.printType as keyof MaterialsByType], materialToAdd]
+    }));
+
+    setNewMaterial({
+      value: "",
+      label: "",
+      density: "",
+      pricePerGram: "",
+      printType: "fdm",
+    });
+    setShowAddDialog(false);
+    setErrors({});
+  };
+
+  const handleDeleteMaterial = (printType: string, index: number) => {
+    if (confirm("Are you sure you want to delete this material?")) {
+      setMaterials(prev => ({
+        ...prev,
+        [printType]: prev[printType as keyof MaterialsByType].filter((_, i) => i !== index)
+      }));
+    }
+  };
+
+  const handleEditMaterial = (printType: string, index: number, material: Material) => {
+    setEditingMaterial({ printType, index, material: { ...material } });
+  };
+
+  const handleSaveEdit = () => {
+    if (!editingMaterial) return;
+
+    const { printType, index, material } = editingMaterial;
+    
+    if (material.density <= 0 || material.pricePerGram <= 0) {
+      alert("Density and price must be greater than 0");
+      return;
+    }
+
+    setMaterials(prev => ({
+      ...prev,
+      [printType]: prev[printType as keyof MaterialsByType].map((m, i) => 
+        i === index ? material : m
+      )
+    }));
+
+    setEditingMaterial(null);
+  };
+
+  const handleCancelEdit = () => {
+    setEditingMaterial(null);
+  };
+
+  return (
+    <div className="min-h-screen bg-gray-50">
+      {/* Header */}
+      <header className="bg-white border-b border-gray-200">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex justify-between items-center h-16">
+            <div className="flex items-center space-x-4">
+              <Link to="/" className="flex items-center space-x-3">
+                <div className="w-8 h-8 bg-[#2563eb] rounded-lg flex items-center justify-center">
+                  <span className="text-white font-bold text-sm">3D</span>
+                </div>
+                <span className="text-xl font-bold text-gray-900">PrintQuote</span>
+              </Link>
+              <Badge variant="secondary" className="bg-orange-100 text-orange-800">
+                <Settings className="w-3 h-3 mr-1" />
+                Admin Panel
+              </Badge>
+            </div>
+            
+            <div className="flex items-center space-x-4">
+              <span className="text-sm text-gray-600">
+                Welcome, <span className="font-medium">{user?.fullName}</span>
+              </span>
+              <Link to="/">
+                <Button variant="outline" size="sm">
+                  <ArrowLeft className="w-4 h-4 mr-2" />
+                  Back to Home
+                </Button>
+              </Link>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div className="mb-8">
+          <h1 className="text-3xl font-bold text-gray-900 mb-2">Material & Pricing Management</h1>
+          <p className="text-gray-600">
+            Manage 3D printing materials, densities, and pricing for your quotation system.
+          </p>
+        </div>
+
+        {/* Materials Management */}
+        <div className="grid gap-8">
+          {Object.entries(materials).map(([printType, materialList]) => (
+            <Card key={printType}>
+              <CardHeader>
+                <div className="flex justify-between items-center">
+                  <div>
+                    <CardTitle className="capitalize">{printType} Materials</CardTitle>
+                    <CardDescription>
+                      Manage {printType.toUpperCase()} printing materials and pricing
+                    </CardDescription>
+                  </div>
+                  <Dialog open={showAddDialog} onOpenChange={setShowAddDialog}>
+                    <DialogTrigger asChild>
+                      <Button onClick={() => setNewMaterial(prev => ({ ...prev, printType }))}>
+                        <Plus className="w-4 h-4 mr-2" />
+                        Add Material
+                      </Button>
+                    </DialogTrigger>
+                    <DialogContent>
+                      <DialogHeader>
+                        <DialogTitle>Add New {printType.toUpperCase()} Material</DialogTitle>
+                      </DialogHeader>
+                      <div className="space-y-4">
+                        <div className="space-y-2">
+                          <Label htmlFor="materialId">Material ID</Label>
+                          <Input
+                            id="materialId"
+                            value={newMaterial.value}
+                            onChange={(e) => setNewMaterial(prev => ({ ...prev, value: e.target.value }))}
+                            placeholder="e.g., pla_plus"
+                            className={cn(errors.value && "border-red-500")}
+                          />
+                          {errors.value && <p className="text-red-500 text-sm">{errors.value}</p>}
+                        </div>
+                        
+                        <div className="space-y-2">
+                          <Label htmlFor="materialName">Material Name</Label>
+                          <Input
+                            id="materialName"
+                            value={newMaterial.label}
+                            onChange={(e) => setNewMaterial(prev => ({ ...prev, label: e.target.value }))}
+                            placeholder="e.g., PLA Plus"
+                            className={cn(errors.label && "border-red-500")}
+                          />
+                          {errors.label && <p className="text-red-500 text-sm">{errors.label}</p>}
+                        </div>
+                        
+                        <div className="space-y-2">
+                          <Label htmlFor="density">Density (g/cm³)</Label>
+                          <Input
+                            id="density"
+                            type="number"
+                            step="0.01"
+                            value={newMaterial.density}
+                            onChange={(e) => setNewMaterial(prev => ({ ...prev, density: e.target.value }))}
+                            placeholder="e.g., 1.24"
+                            className={cn(errors.density && "border-red-500")}
+                          />
+                          {errors.density && <p className="text-red-500 text-sm">{errors.density}</p>}
+                        </div>
+                        
+                        <div className="space-y-2">
+                          <Label htmlFor="price">Price per Gram (₹)</Label>
+                          <Input
+                            id="price"
+                            type="number"
+                            step="0.01"
+                            value={newMaterial.pricePerGram}
+                            onChange={(e) => setNewMaterial(prev => ({ ...prev, pricePerGram: e.target.value }))}
+                            placeholder="e.g., 12"
+                            className={cn(errors.pricePerGram && "border-red-500")}
+                          />
+                          {errors.pricePerGram && <p className="text-red-500 text-sm">{errors.pricePerGram}</p>}
+                        </div>
+                        
+                        <div className="flex space-x-2 pt-4">
+                          <Button onClick={handleAddMaterial} className="flex-1">
+                            Add Material
+                          </Button>
+                          <Button variant="outline" onClick={() => setShowAddDialog(false)} className="flex-1">
+                            Cancel
+                          </Button>
+                        </div>
+                      </div>
+                    </DialogContent>
+                  </Dialog>
+                </div>
+              </CardHeader>
+              <CardContent>
+                <div className="overflow-x-auto">
+                  <table className="w-full">
+                    <thead>
+                      <tr className="border-b border-gray-200">
+                        <th className="text-left py-3 px-2 font-medium text-gray-700">Material</th>
+                        <th className="text-left py-3 px-2 font-medium text-gray-700">Density (g/cm³)</th>
+                        <th className="text-left py-3 px-2 font-medium text-gray-700">Price (₹/g)</th>
+                        <th className="text-left py-3 px-2 font-medium text-gray-700">Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {materialList.map((material, index) => (
+                        <tr key={material.value} className="border-b border-gray-100">
+                          <td className="py-4 px-2">
+                            <div>
+                              <div className="font-medium text-gray-900">{material.label}</div>
+                              <div className="text-sm text-gray-500">{material.value}</div>
+                            </div>
+                          </td>
+                          <td className="py-4 px-2">
+                            {editingMaterial?.printType === printType && editingMaterial?.index === index ? (
+                              <Input
+                                type="number"
+                                step="0.01"
+                                value={editingMaterial.material.density}
+                                onChange={(e) => setEditingMaterial(prev => prev ? {
+                                  ...prev,
+                                  material: { ...prev.material, density: parseFloat(e.target.value) || 0 }
+                                } : null)}
+                                className="w-24"
+                              />
+                            ) : (
+                              material.density
+                            )}
+                          </td>
+                          <td className="py-4 px-2">
+                            {editingMaterial?.printType === printType && editingMaterial?.index === index ? (
+                              <Input
+                                type="number"
+                                step="0.01"
+                                value={editingMaterial.material.pricePerGram}
+                                onChange={(e) => setEditingMaterial(prev => prev ? {
+                                  ...prev,
+                                  material: { ...prev.material, pricePerGram: parseFloat(e.target.value) || 0 }
+                                } : null)}
+                                className="w-24"
+                              />
+                            ) : (
+                              `₹${material.pricePerGram}`
+                            )}
+                          </td>
+                          <td className="py-4 px-2">
+                            <div className="flex space-x-2">
+                              {editingMaterial?.printType === printType && editingMaterial?.index === index ? (
+                                <>
+                                  <Button size="sm" onClick={handleSaveEdit}>
+                                    <Save className="w-4 h-4" />
+                                  </Button>
+                                  <Button size="sm" variant="outline" onClick={handleCancelEdit}>
+                                    <X className="w-4 h-4" />
+                                  </Button>
+                                </>
+                              ) : (
+                                <>
+                                  <Button 
+                                    size="sm" 
+                                    variant="outline"
+                                    onClick={() => handleEditMaterial(printType, index, material)}
+                                  >
+                                    <Edit className="w-4 h-4" />
+                                  </Button>
+                                  <Button 
+                                    size="sm" 
+                                    variant="outline"
+                                    onClick={() => handleDeleteMaterial(printType, index)}
+                                    className="text-red-600 hover:text-red-700 hover:bg-red-50"
+                                  >
+                                    <Trash2 className="w-4 h-4" />
+                                  </Button>
+                                </>
+                              )}
+                            </div>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+
+        {/* Pricing Information */}
+        <Card className="mt-8">
+          <CardHeader>
+            <CardTitle>Pricing Configuration</CardTitle>
+            <CardDescription>
+              Current pricing rules and minimum charges
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="grid md:grid-cols-2 gap-6">
+              <div className="space-y-4">
+                <div className="flex justify-between items-center">
+                  <span className="text-gray-600">Minimum price per part:</span>
+                  <span className="font-medium">₹200</span>
+                </div>
+                <div className="flex justify-between items-center">
+                  <span className="text-gray-600">CGST rate:</span>
+                  <span className="font-medium">9%</span>
+                </div>
+                <div className="flex justify-between items-center">
+                  <span className="text-gray-600">SGST rate:</span>
+                  <span className="font-medium">9%</span>
+                </div>
+              </div>
+              <div className="space-y-4">
+                <div className="flex justify-between items-center">
+                  <span className="text-gray-600">Formula:</span>
+                  <span className="font-medium text-sm">Weight × Price/g × Finish × Qty</span>
+                </div>
+                <div className="flex justify-between items-center">
+                  <span className="text-gray-600">Finish multipliers:</span>
+                  <div className="text-sm">
+                    <div>Standard: 1.0x</div>
+                    <div>Smooth: 1.3x</div>
+                    <div>Painted: 1.8x</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+    </div>
+  );
+}
