@@ -140,16 +140,19 @@ export default function Index() {
         throw new Error(data.message || 'Volume calculation failed');
       }
 
+      // Convert from mm³ to cm³ (divide by 1000)
+      const volumeInCm3 = data.volume / 1000;
+
       return {
-        volume: data.volume,
+        volume: Math.round(volumeInCm3 * 100) / 100, // Round to 2 decimal places
         method: data.method
       };
     } catch (error) {
       console.error('Volume calculation error:', error);
-      // Fallback: estimate volume based on file size
-      const estimatedVolume = (file.size / 1024) * 45; // Rough estimation
+      // Fallback: estimate volume based on file size (in cm³)
+      const estimatedVolumeInCm3 = (file.size / 1024) * 0.045; // Rough estimation in cm³
       return {
-        volume: Math.round(estimatedVolume * 100) / 100,
+        volume: Math.round(estimatedVolumeInCm3 * 100) / 100,
         method: 'estimated'
       };
     }
