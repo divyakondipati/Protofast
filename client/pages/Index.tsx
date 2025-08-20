@@ -975,6 +975,119 @@ export default function Index() {
           </Card>
         )}
 
+        {/* Client Information */}
+        {uploadedFiles.length > 0 && (
+          <Card>
+            <CardHeader>
+              <CardTitle>Client Information</CardTitle>
+              <CardDescription>
+                Enter client details for quotation generation
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="grid md:grid-cols-2 gap-6">
+                <div className="space-y-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="clientName">Client Name *</Label>
+                    <Input
+                      id="clientName"
+                      value={clientInfo.name}
+                      onChange={(e) => setClientInfo(prev => ({ ...prev, name: e.target.value }))}
+                      placeholder="Enter client name"
+                    />
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="gstNumber">GST Number</Label>
+                    <Input
+                      id="gstNumber"
+                      value={clientInfo.gstNumber}
+                      onChange={(e) => setClientInfo(prev => ({ ...prev, gstNumber: e.target.value }))}
+                      placeholder="Enter GST number (optional)"
+                    />
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="billingAddress">Billing Address *</Label>
+                    <Textarea
+                      id="billingAddress"
+                      value={clientInfo.billingAddress}
+                      onChange={(e) => setClientInfo(prev => ({ ...prev, billingAddress: e.target.value }))}
+                      placeholder="Enter complete billing address"
+                      rows={3}
+                    />
+                  </div>
+                </div>
+
+                <div className="space-y-4">
+                  <div className="space-y-2">
+                    <div className="flex items-center space-x-2">
+                      <input
+                        type="checkbox"
+                        id="sameAsBilling"
+                        checked={clientInfo.sameAsbilling}
+                        onChange={(e) => setClientInfo(prev => ({
+                          ...prev,
+                          sameAsbilling: e.target.checked,
+                          shippingAddress: e.target.checked ? prev.billingAddress : prev.shippingAddress
+                        }))}
+                        className="rounded"
+                      />
+                      <Label htmlFor="sameAsBilling">Shipping address same as billing</Label>
+                    </div>
+                  </div>
+
+                  {!clientInfo.sameAsbilling && (
+                    <div className="space-y-2">
+                      <Label htmlFor="shippingAddress">Shipping Address *</Label>
+                      <Textarea
+                        id="shippingAddress"
+                        value={clientInfo.shippingAddress}
+                        onChange={(e) => setClientInfo(prev => ({ ...prev, shippingAddress: e.target.value }))}
+                        placeholder="Enter shipping address"
+                        rows={3}
+                      />
+                    </div>
+                  )}
+
+                  {/* Editable Charges */}
+                  <div className="space-y-4 pt-4 border-t">
+                    <h4 className="font-medium text-gray-900">Additional Charges</h4>
+
+                    <div className="grid grid-cols-2 gap-4">
+                      <div className="space-y-2">
+                        <Label htmlFor="packagingCharges">Packaging Charges (₹)</Label>
+                        <Input
+                          id="packagingCharges"
+                          type="number"
+                          value={quotationCharges.packagingCharges}
+                          onChange={(e) => setQuotationCharges(prev => ({
+                            ...prev,
+                            packagingCharges: parseFloat(e.target.value) || 0
+                          }))}
+                        />
+                      </div>
+
+                      <div className="space-y-2">
+                        <Label htmlFor="courierCharges">Courier Charges (₹)</Label>
+                        <Input
+                          id="courierCharges"
+                          type="number"
+                          value={quotationCharges.courierCharges}
+                          onChange={(e) => setQuotationCharges(prev => ({
+                            ...prev,
+                            courierCharges: parseFloat(e.target.value) || 0
+                          }))}
+                        />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
         {/* Quotation Summary */}
         {uploadedFiles.length > 0 && (
           <Card>
@@ -982,56 +1095,126 @@ export default function Index() {
               <CardTitle>Quotation Summary</CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="grid md:grid-cols-2 gap-6">
+              <div className="grid lg:grid-cols-3 gap-6">
+                {/* File Summary */}
                 <div className="space-y-4">
-                  <div className="flex justify-between items-center">
-                    <span className="text-gray-600">Number of files:</span>
-                    <span className="font-medium">{uploadedFiles.length}</span>
-                  </div>
-                  <div className="flex justify-between items-center">
-                    <span className="text-gray-600">Total items:</span>
-                    <span className="font-medium">
-                      {uploadedFiles.reduce(
-                        (sum, file) => sum + file.quantity,
-                        0,
-                      )}
-                    </span>
-                  </div>
-                  <div className="flex justify-between items-center">
-                    <span className="text-gray-600">Total volume:</span>
-                    <span className="font-medium">
-                      {uploadedFiles.reduce(
-                        (sum, file) => sum + (file.volume * file.quantity),
-                        0,
-                      ).toFixed(2)} cm³
-                    </span>
-                  </div>
-                  <div className="flex justify-between items-center">
-                    <span className="text-gray-600">Total weight:</span>
-                    <span className="font-medium">
-                      {uploadedFiles.reduce(
-                        (sum, file) => sum + (file.weight * file.quantity),
-                        0,
-                      ).toFixed(2)} g
-                    </span>
-                  </div>
-                  <div className="flex justify-between items-center text-lg font-bold">
-                    <span>Total estimated cost:</span>
-                    <span className="text-[#2563eb]">
-                      ₹{totalCost.toLocaleString('en-IN')}
-                    </span>
+                  <h4 className="font-medium text-gray-900">File Summary</h4>
+                  <div className="space-y-3">
+                    <div className="flex justify-between items-center">
+                      <span className="text-gray-600">Number of files:</span>
+                      <span className="font-medium">{uploadedFiles.length}</span>
+                    </div>
+                    <div className="flex justify-between items-center">
+                      <span className="text-gray-600">Total items:</span>
+                      <span className="font-medium">
+                        {uploadedFiles.reduce((sum, file) => sum + file.quantity, 0)}
+                      </span>
+                    </div>
+                    <div className="flex justify-between items-center">
+                      <span className="text-gray-600">Total volume:</span>
+                      <span className="font-medium">
+                        {uploadedFiles.reduce(
+                          (sum, file) => sum + (file.volume * file.quantity),
+                          0,
+                        ).toFixed(2)} cm³
+                      </span>
+                    </div>
+                    <div className="flex justify-between items-center">
+                      <span className="text-gray-600">Total weight:</span>
+                      <span className="font-medium">
+                        {uploadedFiles.reduce(
+                          (sum, file) => sum + (file.weight * file.quantity),
+                          0,
+                        ).toFixed(2)} g
+                      </span>
+                    </div>
                   </div>
                 </div>
 
-                <div className="space-y-3">
-                  <Button className="w-full bg-[#2563eb] hover:bg-[#1d4ed8]">
-                    <Download className="mr-2 h-4 w-4" />
-                    Download Quotation PDF
-                  </Button>
-                  <Button variant="outline" className="w-full">
-                    <Mail className="mr-2 h-4 w-4" />
-                    Email Me the Quotation
-                  </Button>
+                {/* Cost Breakdown */}
+                <div className="space-y-4">
+                  <h4 className="font-medium text-gray-900">Cost Breakdown</h4>
+                  <div className="space-y-3">
+                    <div className="flex justify-between items-center">
+                      <span className="text-gray-600">Subtotal:</span>
+                      <span className="font-medium">₹{taxDetails.subtotal.toLocaleString('en-IN')}</span>
+                    </div>
+
+                    {quotationCharges.igst > 0 ? (
+                      <div className="flex justify-between items-center">
+                        <span className="text-gray-600">IGST ({quotationCharges.igst}%):</span>
+                        <span className="font-medium">₹{Math.round(taxDetails.igstAmount).toLocaleString('en-IN')}</span>
+                      </div>
+                    ) : (
+                      <>
+                        <div className="flex justify-between items-center">
+                          <span className="text-gray-600">CGST ({quotationCharges.cgst}%):</span>
+                          <span className="font-medium">₹{Math.round(taxDetails.cgstAmount).toLocaleString('en-IN')}</span>
+                        </div>
+                        <div className="flex justify-between items-center">
+                          <span className="text-gray-600">SGST ({quotationCharges.sgst}%):</span>
+                          <span className="font-medium">₹{Math.round(taxDetails.sgstAmount).toLocaleString('en-IN')}</span>
+                        </div>
+                      </>
+                    )}
+
+                    <div className="flex justify-between items-center">
+                      <span className="text-gray-600">Packaging charges:</span>
+                      <span className="font-medium">₹{quotationCharges.packagingCharges.toLocaleString('en-IN')}</span>
+                    </div>
+
+                    <div className="flex justify-between items-center">
+                      <span className="text-gray-600">Courier charges:</span>
+                      <span className="font-medium">₹{quotationCharges.courierCharges.toLocaleString('en-IN')}</span>
+                    </div>
+
+                    <div className="border-t pt-3">
+                      <div className="flex justify-between items-center text-lg font-bold">
+                        <span>Grand Total:</span>
+                        <span className="text-[#2563eb]">₹{Math.round(taxDetails.grandTotal).toLocaleString('en-IN')}</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Actions & Tax Settings */}
+                <div className="space-y-4">
+                  <h4 className="font-medium text-gray-900">Tax Settings</h4>
+
+                  <div className="space-y-3">
+                    <div className="flex items-center space-x-2">
+                      <input
+                        type="radio"
+                        id="intraState"
+                        name="taxType"
+                        checked={quotationCharges.igst === 0}
+                        onChange={() => setQuotationCharges(prev => ({ ...prev, igst: 0 }))}
+                      />
+                      <Label htmlFor="intraState">Intra-state (CGST + SGST)</Label>
+                    </div>
+
+                    <div className="flex items-center space-x-2">
+                      <input
+                        type="radio"
+                        id="interState"
+                        name="taxType"
+                        checked={quotationCharges.igst > 0}
+                        onChange={() => setQuotationCharges(prev => ({ ...prev, igst: 18 }))}
+                      />
+                      <Label htmlFor="interState">Inter-state (IGST)</Label>
+                    </div>
+                  </div>
+
+                  <div className="space-y-3 pt-4 border-t">
+                    <Button className="w-full bg-[#2563eb] hover:bg-[#1d4ed8]">
+                      <Download className="mr-2 h-4 w-4" />
+                      Download Quotation PDF
+                    </Button>
+                    <Button variant="outline" className="w-full">
+                      <Mail className="mr-2 h-4 w-4" />
+                      Email Me the Quotation
+                    </Button>
+                  </div>
                 </div>
               </div>
             </CardContent>
