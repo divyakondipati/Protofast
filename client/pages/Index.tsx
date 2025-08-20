@@ -230,6 +230,7 @@ export default function Index() {
     newFiles.forEach(async (fileObj) => {
       try {
         const { volume, method } = await calculateVolumeFromAPI(fileObj.file);
+        const weight = calculateWeight(volume, fileObj.printType, fileObj.material);
 
         setUploadedFiles((prev) =>
           prev.map((f) => {
@@ -237,9 +238,10 @@ export default function Index() {
               const updatedFile = {
                 ...f,
                 volume,
+                weight,
                 volumeMethod: method,
                 isCalculatingVolume: false,
-                estimatedCost: calculateEstimatedCost(volume, f.printType, f.material, f.finish, f.quantity),
+                estimatedCost: calculateEstimatedCost(volume, weight, f.printType, f.material, f.finish, f.quantity),
               };
               return updatedFile;
             }
@@ -249,15 +251,19 @@ export default function Index() {
       } catch (error) {
         console.error(`Failed to calculate volume for ${fileObj.file.name}:`, error);
         // Update with error state
+        const fallbackVolume = (fileObj.file.size / 1024) * 0.045; // Fallback estimation in cm³
+        const fallbackWeight = calculateWeight(fallbackVolume, fileObj.printType, fileObj.material);
+
         setUploadedFiles((prev) =>
           prev.map((f) => {
             if (f.id === fileObj.id) {
               return {
                 ...f,
                 isCalculatingVolume: false,
-                volume: (f.file.size / 1024) * 45, // Fallback estimation
+                volume: fallbackVolume,
+                weight: fallbackWeight,
                 volumeMethod: 'estimated' as const,
-                estimatedCost: calculateEstimatedCost((f.file.size / 1024) * 45, f.printType, f.material, f.finish, f.quantity),
+                estimatedCost: calculateEstimatedCost(fallbackVolume, fallbackWeight, f.printType, f.material, f.finish, f.quantity),
               };
             }
             return f;
