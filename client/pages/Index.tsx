@@ -445,6 +445,29 @@ export default function Index() {
     0,
   );
 
+  // Calculate tax and final amounts
+  const calculateTaxDetails = () => {
+    const subtotal = totalCost;
+    const cgstAmount = quotationCharges.igst > 0 ? 0 : (subtotal * quotationCharges.cgst) / 100;
+    const sgstAmount = quotationCharges.igst > 0 ? 0 : (subtotal * quotationCharges.sgst) / 100;
+    const igstAmount = quotationCharges.igst > 0 ? (subtotal * quotationCharges.igst) / 100 : 0;
+    const totalTax = cgstAmount + sgstAmount + igstAmount;
+    const totalAfterTax = subtotal + totalTax;
+    const grandTotal = totalAfterTax + quotationCharges.packagingCharges + quotationCharges.courierCharges;
+
+    return {
+      subtotal,
+      cgstAmount,
+      sgstAmount,
+      igstAmount,
+      totalTax,
+      totalAfterTax,
+      grandTotal
+    };
+  };
+
+  const taxDetails = calculateTaxDetails();
+
   const handleSignOut = async () => {
     try {
       await signOut();
