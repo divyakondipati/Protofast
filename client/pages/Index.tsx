@@ -691,7 +691,7 @@ export default function Index() {
                               </span>
                             ) : (
                               <span>
-                                {file.volume.toFixed(1)} mm³ ({file.volumeMethod})
+                                {file.volume.toFixed(2)} cm³ • {file.weight.toFixed(2)}g ({file.volumeMethod})
                               </span>
                             )}
                           </p>
