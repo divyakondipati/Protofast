@@ -285,12 +285,18 @@ export default function Index() {
 
     const materialCost = weight * pricePerGram;
     const finishMultiplier = FINISHES.find((f) => f.value === finish)?.priceMultiplier || 1;
-
-    // Add minimum price to cover setup costs (in INR)
-    const minPrice = 200; // Minimum ₹200 per part as requested
     const calculatedPrice = materialCost * finishMultiplier * quantity;
 
-    return Math.round(Math.max(calculatedPrice, minPrice));
+    // Get minimum price settings from localStorage
+    const minimumPriceSettings = localStorage.getItem('minimumPriceSettings');
+    const settings = minimumPriceSettings ? JSON.parse(minimumPriceSettings) : { enabled: true, amount: 200 };
+
+    // Apply minimum price only if enabled
+    if (settings.enabled) {
+      return Math.round(Math.max(calculatedPrice, settings.amount));
+    } else {
+      return Math.round(calculatedPrice);
+    }
   };
 
   const handleFileUpload = async (files: FileList) => {
