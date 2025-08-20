@@ -50,6 +50,11 @@ interface NewMaterial {
   printType: string;
 }
 
+interface MinimumPriceSettings {
+  enabled: boolean;
+  amount: number;
+}
+
 export default function Admin() {
   const { user, isAuthenticated } = useAuth();
   const [materials, setMaterials] = useState<MaterialsByType>(INITIAL_MATERIALS);
