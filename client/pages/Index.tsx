@@ -57,9 +57,9 @@ const MATERIALS = {
     { value: "petg", label: "PETG", density: 1.27, pricePerGram: 15 }, // ₹15 per gram
   ],
   sla: [
-    { value: "abs_alike", label: "ABS Alike", density: 1.1, pricePerGram: 45 }, // ₹45 per gram
-    { value: "clear_transparent", label: "Clear Transparent", density: 1.05, pricePerGram: 50 }, // ₹50 per gram
-    { value: "black_8k_brittle", label: "Black 8K Brittle", density: 1.15, pricePerGram: 55 }, // ₹55 per gram
+    { value: "abs_alike", label: "ABS Alike", density: 1.1, pricePerGram: 12 }, // ₹12 per gram
+    { value: "clear_transparent", label: "Clear Transparent", density: 1.05, pricePerGram: 12 }, // ₹12 per gram
+    { value: "black_8k_brittle", label: "Black 8K Brittle", density: 1.15, pricePerGram: 12 }, // ₹12 per gram
   ],
   metal: [
     { value: "stainless_steel", label: "Stainless Steel", density: 7.9, pricePerGram: 180 }, // ₹180 per gram
