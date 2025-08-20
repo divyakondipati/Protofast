@@ -309,7 +309,15 @@ export default function Index() {
             updated.material = availableMaterials[0]?.value || "";
           }
 
-          // Recalculate cost for relevant property changes
+          // Recalculate weight and cost for relevant property changes
+          if (property === "printType" || property === "material") {
+            updated.weight = calculateWeight(
+              updated.volume,
+              property === "printType" ? value : updated.printType,
+              property === "material" ? value : updated.material
+            );
+          }
+
           if (
             property === "printType" ||
             property === "material" ||
@@ -318,6 +326,7 @@ export default function Index() {
           ) {
             updated.estimatedCost = calculateEstimatedCost(
               updated.volume,
+              updated.weight,
               property === "printType" ? value : updated.printType,
               property === "material" ? value : updated.material,
               property === "finish" ? value : updated.finish,
