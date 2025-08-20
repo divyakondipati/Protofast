@@ -26,7 +26,8 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Trash2, Upload, Download, Mail, ZoomIn, User, LogOut, Menu } from "lucide-react";
+import { Textarea } from "@/components/ui/textarea";
+import { Trash2, Upload, Download, Mail, ZoomIn, User, LogOut, Menu, Settings } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface UploadedFile {
