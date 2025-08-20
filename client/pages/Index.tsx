@@ -836,7 +836,7 @@ export default function Index() {
 
                     <div className="text-right">
                       <span className="text-lg font-bold text-[#2563eb]">
-                        ${file.estimatedCost.toFixed(2)}
+                        ₹{file.estimatedCost.toLocaleString('en-IN')}
                       </span>
                     </div>
                   </Card>
