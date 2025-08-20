@@ -52,19 +52,19 @@ const PRINT_TYPES = [
 
 const MATERIALS = {
   fdm: [
-    { value: "pla", label: "PLA", priceMultiplier: 1.0 },
-    { value: "abs", label: "ABS", priceMultiplier: 1.2 },
-    { value: "petg", label: "PETG", priceMultiplier: 1.5 },
+    { value: "pla", label: "PLA", density: 1.24, pricePerGram: 8 }, // ₹8 per gram
+    { value: "abs", label: "ABS", density: 1.175, pricePerGram: 12 }, // ₹12 per gram
+    { value: "petg", label: "PETG", density: 1.27, pricePerGram: 15 }, // ₹15 per gram
   ],
   sla: [
-    { value: "abs_alike", label: "ABS Alike", priceMultiplier: 2.0 },
-    { value: "clear_transparent", label: "Clear Transparent", priceMultiplier: 2.2 },
-    { value: "black_8k_brittle", label: "Black 8K Brittle", priceMultiplier: 2.5 },
+    { value: "abs_alike", label: "ABS Alike", density: 1.1, pricePerGram: 45 }, // ₹45 per gram
+    { value: "clear_transparent", label: "Clear Transparent", density: 1.05, pricePerGram: 50 }, // ₹50 per gram
+    { value: "black_8k_brittle", label: "Black 8K Brittle", density: 1.15, pricePerGram: 55 }, // ₹55 per gram
   ],
   metal: [
-    { value: "stainless_steel", label: "Stainless Steel", priceMultiplier: 8.0 },
-    { value: "aluminum", label: "Aluminum", priceMultiplier: 6.0 },
-    { value: "titanium", label: "Titanium", priceMultiplier: 12.0 },
+    { value: "stainless_steel", label: "Stainless Steel", density: 7.9, pricePerGram: 180 }, // ₹180 per gram
+    { value: "aluminum", label: "Aluminum", density: 2.7, pricePerGram: 120 }, // ₹120 per gram
+    { value: "titanium", label: "Titanium", density: 4.5, pricePerGram: 850 }, // ₹850 per gram
   ],
 };
 
