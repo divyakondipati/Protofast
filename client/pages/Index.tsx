@@ -210,12 +210,13 @@ export default function Index() {
           file,
           thumbnail,
           printType: "fdm",
-          material: "pla",
+          material: "abs", // Default to ABS as mentioned in requirements
           finish: "standard",
           quantity: 1,
           volume: 0,
+          weight: 0,
           volumeMethod: 'estimated',
-          estimatedCost: 5.00, // Minimum price while calculating
+          estimatedCost: 100, // Minimum price while calculating (INR)
           isCalculatingVolume: true,
         };
 
