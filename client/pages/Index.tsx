@@ -1168,7 +1168,22 @@ export default function Index() {
 
                 {/* Cost Breakdown */}
                 <div className="space-y-4">
-                  <h4 className="font-medium text-gray-900">Cost Breakdown</h4>
+                  <div className="flex items-center justify-between">
+                    <h4 className="font-medium text-gray-900">Cost Breakdown</h4>
+                    {(() => {
+                      const settings = localStorage.getItem('minimumPriceSettings');
+                      const minimumSettings = settings ? JSON.parse(settings) : { enabled: true, amount: 200 };
+                      return minimumSettings.enabled ? (
+                        <Badge variant="outline" className="text-xs">
+                          Min: ₹{minimumSettings.amount}/part
+                        </Badge>
+                      ) : (
+                        <Badge variant="secondary" className="text-xs">
+                          No minimum
+                        </Badge>
+                      );
+                    })()}
+                  </div>
                   <div className="space-y-3">
                     <div className="flex justify-between items-center">
                       <span className="text-gray-600">Subtotal:</span>
