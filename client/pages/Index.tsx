@@ -527,9 +527,10 @@ export default function Index() {
                                 Calculating volume...
                               </span>
                             ) : (
-                              <span>
-                                {file.volume.toFixed(1)} mm³ ({file.volumeMethod})
-                              </span>
+                              <div>
+                                <div>{file.volume.toFixed(2)} cm³ ({file.volumeMethod})</div>
+                                <div>Weight: {file.weight.toFixed(2)}g</div>
+                              </div>
                             )}
                           </div>
                         </td>
