@@ -475,6 +475,34 @@ export default function Index() {
 
   const taxDetails = calculateTaxDetails();
 
+  // Function to recalculate all file costs (useful when minimum price settings change)
+  const recalculateAllCosts = useCallback(() => {
+    setUploadedFiles(prev => prev.map(file => ({
+      ...file,
+      estimatedCost: calculateEstimatedCost(
+        file.volume,
+        file.weight,
+        file.printType,
+        file.material,
+        file.finish,
+        file.quantity
+      )
+    })));
+  }, []);
+
+  // Listen for minimum price setting changes
+  useEffect(() => {
+    const handleStorageChange = (e: StorageEvent) => {
+      if (e.key === 'minimumPriceSettings') {
+        // Recalculate all costs when minimum price settings change
+        recalculateAllCosts();
+      }
+    };
+
+    window.addEventListener('storage', handleStorageChange);
+    return () => window.removeEventListener('storage', handleStorageChange);
+  }, [recalculateAllCosts]);
+
   const handleSignOut = async () => {
     try {
       await signOut();
