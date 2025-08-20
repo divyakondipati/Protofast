@@ -82,41 +82,107 @@ export default function Index() {
 
   const generateThumbnail = async (file: File): Promise<string> => {
     return new Promise((resolve) => {
-      // Create a placeholder thumbnail based on file type
-      const canvas = document.createElement("canvas");
-      const ctx = canvas.getContext("2d");
-      canvas.width = 180;
-      canvas.height = 180;
+      try {
+        // Create a placeholder thumbnail based on file type
+        const canvas = document.createElement("canvas");
+        const ctx = canvas.getContext("2d");
 
-      if (ctx) {
-        // Background
+        if (!ctx) {
+          console.error('Failed to get canvas context');
+          resolve('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==');
+          return;
+        }
+
+        canvas.width = 180;
+        canvas.height = 180;
+
+        // Background with rounded corners effect
         ctx.fillStyle = "#f5f5f5";
         ctx.fillRect(0, 0, 180, 180);
 
-        // Draw a simple 3D-like shape as placeholder
+        // Add border
+        ctx.strokeStyle = "#e5e7eb";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(1, 1, 178, 178);
+
+        // Draw a simple 3D-like shape as placeholder with better design
+        const centerX = 90;
+        const centerY = 80;
+
+        // Shadow layer
+        ctx.fillStyle = "#94a3b8";
+        ctx.fillRect(centerX - 35, centerY + 5, 70, 50);
+
+        // Main shape
         ctx.fillStyle = "#2563eb";
-        ctx.fillRect(40, 40, 100, 100);
+        ctx.fillRect(centerX - 40, centerY - 10, 70, 50);
+
+        // Top face
         ctx.fillStyle = "#1d4ed8";
-        ctx.fillRect(50, 30, 100, 100);
+        ctx.beginPath();
+        ctx.moveTo(centerX - 40, centerY - 10);
+        ctx.lineTo(centerX - 30, centerY - 25);
+        ctx.lineTo(centerX + 40, centerY - 25);
+        ctx.lineTo(centerX + 30, centerY - 10);
+        ctx.closePath();
+        ctx.fill();
+
+        // Right face
         ctx.fillStyle = "#1e40af";
-        ctx.fillRect(60, 20, 100, 100);
+        ctx.beginPath();
+        ctx.moveTo(centerX + 30, centerY - 10);
+        ctx.lineTo(centerX + 40, centerY - 25);
+        ctx.lineTo(centerX + 40, centerY + 15);
+        ctx.lineTo(centerX + 30, centerY + 40);
+        ctx.closePath();
+        ctx.fill();
 
         // Add file extension text
         ctx.fillStyle = "#ffffff";
-        ctx.font = "bold 16px Arial";
+        ctx.font = "bold 14px Arial, sans-serif";
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
+        ctx.shadowColor = "rgba(0,0,0,0.3)";
+        ctx.shadowOffsetX = 1;
+        ctx.shadowOffsetY = 1;
+        ctx.shadowBlur = 2;
+
         const ext = file.name.split(".").pop()?.toUpperCase() || "FILE";
-        ctx.fillText(ext, 90, 90);
+        ctx.fillText(ext, centerX, centerY + 10);
+
+        // Reset shadow for file size
+        ctx.shadowColor = "transparent";
+        ctx.shadowOffsetX = 0;
+        ctx.shadowOffsetY = 0;
+        ctx.shadowBlur = 0;
 
         // Add file size info
-        ctx.fillStyle = "#64748b";
-        ctx.font = "12px Arial";
+        ctx.fillStyle = "#6b7280";
+        ctx.font = "11px Arial, sans-serif";
         const sizeText = `${(file.size / 1024 / 1024).toFixed(1)}MB`;
-        ctx.fillText(sizeText, 90, 140);
-      }
+        ctx.fillText(sizeText, centerX, 155);
 
-      resolve(canvas.toDataURL("image/png"));
+        // Convert to data URL
+        const dataURL = canvas.toDataURL("image/png", 0.9);
+        resolve(dataURL);
+
+      } catch (error) {
+        console.error('Error generating thumbnail:', error);
+        // Fallback: simple colored rectangle with text
+        const canvas = document.createElement("canvas");
+        const ctx = canvas.getContext("2d");
+        if (ctx) {
+          canvas.width = 180;
+          canvas.height = 180;
+          ctx.fillStyle = "#e5e7eb";
+          ctx.fillRect(0, 0, 180, 180);
+          ctx.fillStyle = "#374151";
+          ctx.font = "14px Arial";
+          ctx.textAlign = "center";
+          ctx.fillText("Preview", 90, 90);
+        }
+        resolve(canvas.toDataURL("image/png"));
+      }
     });
   };
 
