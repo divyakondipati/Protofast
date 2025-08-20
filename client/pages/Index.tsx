@@ -97,6 +97,23 @@ export default function Index() {
   const [isDragOver, setIsDragOver] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
+  // Client information and charges
+  const [clientInfo, setClientInfo] = useState<ClientInfo>({
+    name: "",
+    gstNumber: "",
+    billingAddress: "",
+    shippingAddress: "",
+    sameAsbilling: true,
+  });
+
+  const [quotationCharges, setQuotationCharges] = useState<QuotationCharges>({
+    cgst: 9, // default 9%
+    sgst: 9, // default 9%
+    igst: 0, // default 0%
+    packagingCharges: 50, // default ₹50
+    courierCharges: 100, // default ₹100
+  });
+
   const generateThumbnail = async (file: File): Promise<string> => {
     return new Promise((resolve) => {
       try {
