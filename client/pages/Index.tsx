@@ -495,6 +495,12 @@ export default function Index() {
                   <span className="text-sm text-gray-600">
                     Welcome, <span className="font-medium">{user.fullName}</span>
                   </span>
+                  <Link to="/admin">
+                    <Button variant="ghost" size="sm" className="text-gray-600 hover:text-gray-900">
+                      <Settings className="w-4 h-4 mr-2" />
+                      Admin
+                    </Button>
+                  </Link>
                   <Button
                     variant="ghost"
                     size="sm"
