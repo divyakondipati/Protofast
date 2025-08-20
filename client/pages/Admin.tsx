@@ -426,41 +426,96 @@ export default function Admin() {
           ))}
         </div>
 
-        {/* Pricing Information */}
+        {/* Pricing Configuration */}
         <Card className="mt-8">
           <CardHeader>
             <CardTitle>Pricing Configuration</CardTitle>
             <CardDescription>
-              Current pricing rules and minimum charges
+              Configure pricing rules, minimum charges, and cost calculation settings
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="grid md:grid-cols-2 gap-6">
+            <div className="grid lg:grid-cols-3 gap-6">
+              {/* Minimum Price Settings */}
               <div className="space-y-4">
-                <div className="flex justify-between items-center">
-                  <span className="text-gray-600">Minimum price per part:</span>
-                  <span className="font-medium">₹200</span>
-                </div>
-                <div className="flex justify-between items-center">
-                  <span className="text-gray-600">CGST rate:</span>
-                  <span className="font-medium">9%</span>
-                </div>
-                <div className="flex justify-between items-center">
-                  <span className="text-gray-600">SGST rate:</span>
-                  <span className="font-medium">9%</span>
+                <h4 className="font-medium text-gray-900">Minimum Price Control</h4>
+
+                <div className="space-y-4 p-4 border rounded-lg">
+                  <div className="flex items-center space-x-3">
+                    <input
+                      type="checkbox"
+                      id="minimumPriceEnabled"
+                      checked={minimumPriceSettings.enabled}
+                      onChange={(e) => handleMinimumPriceUpdate({
+                        ...minimumPriceSettings,
+                        enabled: e.target.checked
+                      })}
+                      className="rounded"
+                    />
+                    <Label htmlFor="minimumPriceEnabled" className="font-medium">
+                      Enable minimum price per part
+                    </Label>
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="minimumAmount">Minimum Amount (₹)</Label>
+                    <Input
+                      id="minimumAmount"
+                      type="number"
+                      value={minimumPriceSettings.amount}
+                      onChange={(e) => handleMinimumPriceUpdate({
+                        ...minimumPriceSettings,
+                        amount: parseFloat(e.target.value) || 0
+                      })}
+                      disabled={!minimumPriceSettings.enabled}
+                      className={cn(!minimumPriceSettings.enabled && "opacity-50")}
+                    />
+                  </div>
+
+                  <div className="text-xs text-gray-500">
+                    {minimumPriceSettings.enabled ? (
+                      <>When enabled, if calculated cost is less than ₹{minimumPriceSettings.amount}, the minimum amount will be charged.</>
+                    ) : (
+                      <>When disabled, cost is calculated exactly based on part weight.</>
+                    )}
+                  </div>
                 </div>
               </div>
+
+              {/* Tax Configuration */}
               <div className="space-y-4">
-                <div className="flex justify-between items-center">
-                  <span className="text-gray-600">Formula:</span>
-                  <span className="font-medium text-sm">Weight × Price/g × Finish × Qty</span>
+                <h4 className="font-medium text-gray-900">Tax Configuration</h4>
+                <div className="space-y-3">
+                  <div className="flex justify-between items-center">
+                    <span className="text-gray-600">CGST rate:</span>
+                    <span className="font-medium">9%</span>
+                  </div>
+                  <div className="flex justify-between items-center">
+                    <span className="text-gray-600">SGST rate:</span>
+                    <span className="font-medium">9%</span>
+                  </div>
+                  <div className="flex justify-between items-center">
+                    <span className="text-gray-600">IGST rate:</span>
+                    <span className="font-medium">18%</span>
+                  </div>
                 </div>
-                <div className="flex justify-between items-center">
-                  <span className="text-gray-600">Finish multipliers:</span>
-                  <div className="text-sm">
-                    <div>Standard: 1.0x</div>
-                    <div>Smooth: 1.3x</div>
-                    <div>Painted: 1.8x</div>
+              </div>
+
+              {/* Calculation Rules */}
+              <div className="space-y-4">
+                <h4 className="font-medium text-gray-900">Calculation Rules</h4>
+                <div className="space-y-3">
+                  <div className="flex justify-between items-center">
+                    <span className="text-gray-600">Formula:</span>
+                    <span className="font-medium text-sm">Weight × Price/g × Finish × Qty</span>
+                  </div>
+                  <div className="space-y-1">
+                    <span className="text-gray-600 text-sm">Finish multipliers:</span>
+                    <div className="text-sm space-y-1">
+                      <div>Standard: 1.0x</div>
+                      <div>Smooth: 1.3x</div>
+                      <div>Painted: 1.8x</div>
+                    </div>
                   </div>
                 </div>
               </div>
