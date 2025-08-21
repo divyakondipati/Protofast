@@ -747,32 +747,54 @@ export default function Index() {
                             <DialogTrigger asChild>
                               <div className="relative cursor-pointer group">
                                 <div className="w-16 h-16 sm:w-20 sm:h-20 bg-gray-100 rounded-lg shadow-sm overflow-hidden border border-gray-200">
-                                  <img
-                                    src={file.thumbnail}
-                                    alt={file.file.name}
-                                    className="w-full h-full object-contain hover:scale-105 transition-transform duration-200"
-                                  />
+                                  {file.fileType === 'stl' || file.fileType === 'gltf' ? (
+                                    <ThreeDViewer
+                                      fileUrl={file.previewPath || ''}
+                                      fileName={file.file.name}
+                                      className="w-full h-full"
+                                      isPreview={true}
+                                    />
+                                  ) : (
+                                    <img
+                                      src={file.thumbnail}
+                                      alt={file.file.name}
+                                      className="w-full h-full object-contain hover:scale-105 transition-transform duration-200"
+                                    />
+                                  )}
                                 </div>
                                 <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-30 rounded-lg flex items-center justify-center transition-all">
                                   <ZoomIn className="h-4 w-4 text-white opacity-0 group-hover:opacity-100" />
                                 </div>
                               </div>
                             </DialogTrigger>
-                            <DialogContent className="max-w-4xl">
+                            <DialogContent className="max-w-6xl max-h-[90vh]">
                               <DialogHeader>
                                 <DialogTitle className="text-xl">{file.file.name}</DialogTitle>
                               </DialogHeader>
                               <div className="flex justify-center p-4">
-                                <div className="bg-gray-50 rounded-lg p-8 max-w-full">
-                                  <img
-                                    src={file.thumbnail}
-                                    alt={file.file.name}
-                                    className="max-w-full max-h-[500px] object-contain rounded-lg shadow-lg"
-                                  />
-                                </div>
+                                {file.fileType === 'stl' || file.fileType === 'gltf' ? (
+                                  <div className="w-full h-[500px] bg-gray-900 rounded-lg">
+                                    <ThreeDViewer
+                                      fileUrl={file.previewPath || ''}
+                                      fileName={file.file.name}
+                                      className="w-full h-full rounded-lg"
+                                    />
+                                  </div>
+                                ) : (
+                                  <div className="bg-gray-50 rounded-lg p-8 max-w-full">
+                                    <img
+                                      src={file.thumbnail}
+                                      alt={file.file.name}
+                                      className="max-w-full max-h-[500px] object-contain rounded-lg shadow-lg"
+                                    />
+                                  </div>
+                                )}
                               </div>
                               <div className="text-center text-sm text-gray-500 mt-2">
                                 File size: {(file.file.size / 1024 / 1024).toFixed(2)} MB
+                                {file.fileType && (
+                                  <span className="ml-2">• Type: {file.fileType.toUpperCase()}</span>
+                                )}
                               </div>
                             </DialogContent>
                           </Dialog>
