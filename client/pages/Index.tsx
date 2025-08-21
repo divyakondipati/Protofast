@@ -36,6 +36,8 @@ interface UploadedFile {
   id: string;
   file: File;
   thumbnail: string;
+  previewPath?: string; // Path to 3D file for preview (STL/GLTF)
+  fileType?: 'stl' | 'gltf' | 'unsupported'; // Type of 3D preview available
   printType: string;
   material: string;
   finish: string;
