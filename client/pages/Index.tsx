@@ -306,31 +306,71 @@ export default function Index() {
     const newFiles: UploadedFile[] = [];
 
     for (const file of Array.from(files)) {
-      const allowedTypes = [".stl", ".step", ".obj", ".3mf", ".ply"];
+      const allowedTypes = [".stl", ".step", ".stp", ".iges", ".igs", ".sldprt", ".obj", ".3mf", ".ply"];
       const fileExtension = "." + file.name.split(".").pop()?.toLowerCase();
 
       if (allowedTypes.includes(fileExtension)) {
-        const thumbnail = await generateThumbnail(file);
-        const id =
-          Date.now().toString() + Math.random().toString(36).substr(2, 9);
+        // Upload file to conversion service
+        const formData = new FormData();
+        formData.append('file', file);
 
-        // Create initial file object with placeholder volume
-        const initialFile: UploadedFile = {
-          id,
-          file,
-          thumbnail,
-          printType: "sla",
-          material: "abs_alike", // Default SLA material
-          finish: "standard",
-          quantity: 1,
-          volume: 0,
-          weight: 0,
-          volumeMethod: 'estimated',
-          estimatedCost: 100, // Minimum price while calculating (INR)
-          isCalculatingVolume: true,
-        };
+        try {
+          const response = await fetch('/api/conversion/upload-3d', {
+            method: 'POST',
+            body: formData,
+          });
 
-        newFiles.push(initialFile);
+          if (!response.ok) {
+            throw new Error('Upload failed');
+          }
+
+          const uploadResult = await response.json();
+          const thumbnail = await generateThumbnail(file);
+          const id = Date.now().toString() + Math.random().toString(36).substr(2, 9);
+
+          // Create initial file object with 3D preview info
+          const initialFile: UploadedFile = {
+            id,
+            file,
+            thumbnail,
+            previewPath: uploadResult.previewPath,
+            fileType: uploadResult.fileType,
+            printType: "sla",
+            material: "abs_alike", // Default SLA material
+            finish: "standard",
+            quantity: 1,
+            volume: 0,
+            weight: 0,
+            volumeMethod: 'estimated',
+            estimatedCost: 100, // Minimum price while calculating (INR)
+            isCalculatingVolume: true,
+          };
+
+          newFiles.push(initialFile);
+        } catch (error) {
+          console.error(`Failed to upload ${file.name}:`, error);
+          // Fallback to basic upload without 3D preview
+          const thumbnail = await generateThumbnail(file);
+          const id = Date.now().toString() + Math.random().toString(36).substr(2, 9);
+
+          const initialFile: UploadedFile = {
+            id,
+            file,
+            thumbnail,
+            fileType: 'unsupported',
+            printType: "sla",
+            material: "abs_alike",
+            finish: "standard",
+            quantity: 1,
+            volume: 0,
+            weight: 0,
+            volumeMethod: 'estimated',
+            estimatedCost: 100,
+            isCalculatingVolume: true,
+          };
+
+          newFiles.push(initialFile);
+        }
       }
     }
 
