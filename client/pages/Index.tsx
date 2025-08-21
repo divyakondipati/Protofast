@@ -1076,9 +1076,28 @@ export default function Index() {
           </Card>
         )}
 
+        {/* Generate Quotation Button */}
+        {uploadedFiles.length > 0 && (
+          <div className="text-center mb-8">
+            <Button
+              size="lg"
+              className="px-8 py-3 text-lg bg-green-600 hover:bg-green-700"
+              onClick={() => {
+                // Scroll to client information section
+                document.getElementById('client-info')?.scrollIntoView({ behavior: 'smooth' });
+              }}
+            >
+              Generate Quotation
+            </Button>
+            <p className="text-sm text-gray-500 mt-2">
+              Complete client information below to generate your quotation
+            </p>
+          </div>
+        )}
+
         {/* Client Information */}
         {uploadedFiles.length > 0 && (
-          <Card>
+          <Card id="client-info">
             <CardHeader>
               <CardTitle>Client Information</CardTitle>
               <CardDescription>
