@@ -11,6 +11,7 @@ import {
   handleSignOut,
   handleGetProfile
 } from "./routes/auth";
+import conversionRoutes from "./routes/conversion";
 
 export function createServer() {
   const app = express();
@@ -36,6 +37,9 @@ export function createServer() {
   app.post("/api/auth/verify-otp", handleVerifyOTP);
   app.post("/api/auth/signout", handleSignOut);
   app.get("/api/auth/profile", handleGetProfile);
+
+  // 3D file conversion routes
+  app.use("/api/conversion", conversionRoutes);
 
   return app;
 }
