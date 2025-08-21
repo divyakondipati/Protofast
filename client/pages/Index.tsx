@@ -30,6 +30,7 @@ import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
 import { Trash2, Upload, Download, Mail, ZoomIn, User, LogOut, Menu, Settings } from "lucide-react";
 import { cn } from "@/lib/utils";
+import ThreeDViewer from "@/components/ThreeDViewer";
 
 interface UploadedFile {
   id: string;
