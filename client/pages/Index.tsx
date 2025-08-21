@@ -316,8 +316,8 @@ export default function Index() {
           id,
           file,
           thumbnail,
-          printType: "fdm",
-          material: "abs", // Default to ABS as mentioned in requirements
+          printType: "sla",
+          material: "abs_alike", // Default SLA material
           finish: "standard",
           quantity: 1,
           volume: 0,
@@ -602,7 +602,7 @@ export default function Index() {
           <CardContent>
             <div
               className={cn(
-                "border-2 border-dashed rounded-lg p-8 text-center transition-colors",
+                "border-2 border-dashed rounded-lg p-8 text-center transition-colors cursor-pointer",
                 isDragOver
                   ? "border-[#2563eb] bg-blue-50"
                   : "border-gray-300 hover:border-gray-400",
@@ -610,6 +610,7 @@ export default function Index() {
               onDrop={handleDrop}
               onDragOver={handleDragOver}
               onDragLeave={handleDragLeave}
+              onClick={() => fileInputRef.current?.click()}
             >
               <Upload className="mx-auto h-12 w-12 text-gray-400 mb-4" />
               <p className="text-lg font-medium text-gray-900 mb-2">
@@ -1170,19 +1171,6 @@ export default function Index() {
                 <div className="space-y-4">
                   <div className="flex items-center justify-between">
                     <h4 className="font-medium text-gray-900">Cost Breakdown</h4>
-                    {(() => {
-                      const settings = localStorage.getItem('minimumPriceSettings');
-                      const minimumSettings = settings ? JSON.parse(settings) : { enabled: true, amount: 200 };
-                      return minimumSettings.enabled ? (
-                        <Badge variant="outline" className="text-xs">
-                          Min: ₹{minimumSettings.amount}/part
-                        </Badge>
-                      ) : (
-                        <Badge variant="secondary" className="text-xs">
-                          No minimum
-                        </Badge>
-                      );
-                    })()}
                   </div>
                   <div className="space-y-3">
                     <div className="flex justify-between items-center">
