@@ -667,7 +667,7 @@ export default function Index() {
                 ref={fileInputRef}
                 type="file"
                 multiple
-                accept=".stl,.step,.obj,.3mf,.ply"
+                accept=".stl,.step,.stp,.iges,.igs,.sldprt,.obj,.3mf,.ply"
                 className="hidden"
                 onChange={(e) =>
                   e.target.files && handleFileUpload(e.target.files)
