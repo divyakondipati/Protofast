@@ -1329,14 +1329,31 @@ export default function Index() {
                   </div>
 
                   <div className="space-y-3 pt-4 border-t">
-                    <Button className="w-full bg-[#2563eb] hover:bg-[#1d4ed8]">
-                      <Download className="mr-2 h-4 w-4" />
-                      Download Quotation PDF
-                    </Button>
-                    <Button variant="outline" className="w-full">
-                      <Mail className="mr-2 h-4 w-4" />
-                      Email Me the Quotation
-                    </Button>
+                    <QuotationGenerator
+                      quotationData={{
+                        files: uploadedFiles,
+                        clientInfo,
+                        charges: quotationCharges,
+                        totalCost,
+                        taxDetails: (() => {
+                          const subtotal = totalCost;
+                          const cgstAmount = quotationCharges.igst > 0 ? 0 : (subtotal * quotationCharges.cgst) / 100;
+                          const sgstAmount = quotationCharges.igst > 0 ? 0 : (subtotal * quotationCharges.sgst) / 100;
+                          const igstAmount = quotationCharges.igst > 0 ? (subtotal * quotationCharges.igst) / 100 : 0;
+                          const totalTax = cgstAmount + sgstAmount + igstAmount;
+                          const totalAfterTax = subtotal + totalTax;
+                          const grandTotal = totalAfterTax + quotationCharges.packagingCharges + quotationCharges.courierCharges;
+                          return {
+                            subtotal,
+                            cgstAmount,
+                            sgstAmount,
+                            igstAmount,
+                            totalTax,
+                            grandTotal
+                          };
+                        })()
+                      }}
+                    />
                   </div>
                 </div>
               </div>
