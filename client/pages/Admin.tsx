@@ -527,6 +527,113 @@ export default function Admin() {
             </div>
           </CardContent>
         </Card>
+
+        {/* Company Logo and Branding */}
+        <Card>
+          <CardHeader>
+            <CardTitle>Company Branding</CardTitle>
+            <CardDescription>
+              Manage company logo and branding for quotations
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-6">
+              <div className="space-y-4">
+                <h4 className="font-medium text-gray-900">Company Logo</h4>
+                <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center">
+                  <div className="text-gray-600 mb-4">
+                    Upload company logo for quotations
+                  </div>
+                  <Button variant="outline">
+                    <Upload className="mr-2 h-4 w-4" />
+                    Upload Logo
+                  </Button>
+                  <p className="text-xs text-gray-500 mt-2">
+                    Recommended: PNG format, 300x100px or similar aspect ratio
+                  </p>
+                </div>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Bank Details Management */}
+        <Card>
+          <CardHeader>
+            <CardTitle>Bank Transfer Details</CardTitle>
+            <CardDescription>
+              Manage bank account details that appear on quotations
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="grid md:grid-cols-2 gap-6">
+              <div className="space-y-4">
+                <div className="space-y-2">
+                  <Label htmlFor="accountName">Account Name</Label>
+                  <Input
+                    id="accountName"
+                    defaultValue="Protoforgelabs Private Limited"
+                    placeholder="Enter account holder name"
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="accountNumber">Account Number</Label>
+                  <Input
+                    id="accountNumber"
+                    defaultValue="12345678910"
+                    placeholder="Enter account number"
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="ifscCode">IFSC Code</Label>
+                  <Input
+                    id="ifscCode"
+                    defaultValue="HDFC0000123"
+                    placeholder="Enter IFSC code"
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-4">
+                <div className="space-y-2">
+                  <Label htmlFor="swiftCode">Swift Code</Label>
+                  <Input
+                    id="swiftCode"
+                    defaultValue="HDFCIXXX"
+                    placeholder="Enter Swift code"
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="bankName">Bank Name</Label>
+                  <Input
+                    id="bankName"
+                    defaultValue="HDFC BANK LTD"
+                    placeholder="Enter bank name"
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="branchName">Branch Name</Label>
+                  <Input
+                    id="branchName"
+                    defaultValue="BANGALORE - MAHADEVAPURA"
+                    placeholder="Enter branch name"
+                  />
+                </div>
+              </div>
+
+              <div className="md:col-span-2 pt-4 border-t">
+                <Button className="bg-green-600 hover:bg-green-700">
+                  <Save className="mr-2 h-4 w-4" />
+                  Save Bank Details
+                </Button>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
       </div>
     </div>
   );
