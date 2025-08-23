@@ -596,6 +596,172 @@ export default function Admin() {
           </CardContent>
         </Card>
 
+        {/* Discount Management */}
+        <Card>
+          <CardHeader>
+            <CardTitle>Discount Management</CardTitle>
+            <CardDescription>
+              Configure discount percentages and volume-based discount slabs
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-8">
+              {/* Regular Discount Settings */}
+              <div className="space-y-4">
+                <h4 className="font-medium text-gray-900">Regular Discount</h4>
+                <div className="flex items-center space-x-4">
+                  <div className="flex items-center space-x-2">
+                    <input
+                      type="checkbox"
+                      id="discountEnabled"
+                      checked={discountSettings.enabled}
+                      onChange={(e) => handleDiscountUpdate({ ...discountSettings, enabled: e.target.checked })}
+                    />
+                    <Label htmlFor="discountEnabled">Enable Regular Discount</Label>
+                  </div>
+                  <div className="flex items-center space-x-2">
+                    <Label htmlFor="discountPercentage">Discount %:</Label>
+                    <Input
+                      id="discountPercentage"
+                      type="number"
+                      min="0"
+                      max="50"
+                      step="0.1"
+                      value={discountSettings.percentage}
+                      onChange={(e) => handleDiscountUpdate({ ...discountSettings, percentage: parseFloat(e.target.value) || 0 })}
+                      disabled={!discountSettings.enabled}
+                      className="w-20"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Volume Discount Slabs */}
+              <div className="space-y-4">
+                <h4 className="font-medium text-gray-900">Volume Discount Slabs</h4>
+                <p className="text-sm text-gray-600">
+                  Set discount percentages based on total order volume (cm³). Higher volume orders get better discounts.
+                </p>
+
+                {/* Existing Slabs */}
+                <div className="space-y-3">
+                  {volumeDiscountSlabs.map((slab) => (
+                    <div key={slab.id} className="flex items-center space-x-3 p-3 border rounded-lg bg-gray-50">
+                      <div className="flex-1 grid grid-cols-3 gap-3">
+                        <div>
+                          <Label className="text-xs">Min Volume (cm³)</Label>
+                          <Input
+                            type="number"
+                            value={slab.minVolume}
+                            onChange={(e) => updateVolumeSlab(slab.id, 'minVolume', parseFloat(e.target.value) || 0)}
+                            className="h-8"
+                          />
+                        </div>
+                        <div>
+                          <Label className="text-xs">Discount %</Label>
+                          <Input
+                            type="number"
+                            min="0"
+                            max="50"
+                            step="0.1"
+                            value={slab.discount}
+                            onChange={(e) => updateVolumeSlab(slab.id, 'discount', parseFloat(e.target.value) || 0)}
+                            className="h-8"
+                          />
+                        </div>
+                        <div>
+                          <Label className="text-xs">Label</Label>
+                          <Input
+                            value={slab.label}
+                            onChange={(e) => updateVolumeSlab(slab.id, 'label', e.target.value)}
+                            className="h-8"
+                          />
+                        </div>
+                      </div>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => removeVolumeSlab(slab.id)}
+                        className="text-red-600 hover:text-red-700"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Add New Slab */}
+                <div className="p-3 border-2 border-dashed border-gray-300 rounded-lg">
+                  <h5 className="font-medium text-sm mb-3">Add New Volume Slab</h5>
+                  <div className="grid grid-cols-3 gap-3 mb-3">
+                    <div>
+                      <Label className="text-xs">Min Volume (cm³)</Label>
+                      <Input
+                        type="number"
+                        placeholder="e.g., 5000"
+                        value={newSlab.minVolume || ''}
+                        onChange={(e) => setNewSlab(prev => ({ ...prev, minVolume: parseFloat(e.target.value) || 0 }))}
+                        className="h-8"
+                      />
+                    </div>
+                    <div>
+                      <Label className="text-xs">Discount %</Label>
+                      <Input
+                        type="number"
+                        min="0"
+                        max="50"
+                        step="0.1"
+                        placeholder="e.g., 12"
+                        value={newSlab.discount || ''}
+                        onChange={(e) => setNewSlab(prev => ({ ...prev, discount: parseFloat(e.target.value) || 0 }))}
+                        className="h-8"
+                      />
+                    </div>
+                    <div>
+                      <Label className="text-xs">Label</Label>
+                      <Input
+                        placeholder="e.g., Premium Order"
+                        value={newSlab.label}
+                        onChange={(e) => setNewSlab(prev => ({ ...prev, label: e.target.value }))}
+                        className="h-8"
+                      />
+                    </div>
+                  </div>
+                  <Button
+                    onClick={addVolumeSlab}
+                    disabled={!newSlab.minVolume || !newSlab.discount || !newSlab.label.trim()}
+                    size="sm"
+                  >
+                    <Plus className="mr-2 h-4 w-4" />
+                    Add Slab
+                  </Button>
+                </div>
+
+                {/* Volume Slab Preview */}
+                {volumeDiscountSlabs.length > 0 && (
+                  <div className="p-3 bg-blue-50 rounded-lg">
+                    <h5 className="font-medium text-sm mb-2">Current Volume Discount Structure:</h5>
+                    <div className="text-xs space-y-1">
+                      {volumeDiscountSlabs
+                        .sort((a, b) => a.minVolume - b.minVolume)
+                        .map((slab, index) => (
+                          <div key={slab.id} className="flex justify-between">
+                            <span>
+                              {slab.minVolume.toLocaleString()} cm³ and above:
+                            </span>
+                            <span className="font-medium">
+                              {slab.discount}% off ({slab.label})
+                            </span>
+                          </div>
+                        ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
         {/* Company Logo and Branding */}
         <Card>
           <CardHeader>
