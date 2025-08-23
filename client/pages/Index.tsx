@@ -52,6 +52,8 @@ interface UploadedFile {
 
 interface ClientInfo {
   name: string;
+  email: string;
+  phone: string;
   gstNumber: string;
   billingAddress: string;
   shippingAddress: string;
@@ -105,6 +107,8 @@ export default function Index() {
   // Client information and charges
   const [clientInfo, setClientInfo] = useState<ClientInfo>({
     name: "",
+    email: "",
+    phone: "",
     gstNumber: "",
     billingAddress: "",
     shippingAddress: "",
