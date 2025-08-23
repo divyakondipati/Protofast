@@ -122,7 +122,9 @@ export default function Index() {
   const generateThumbnail = async (file: File): Promise<string> => {
     return new Promise((resolve) => {
       try {
-        // Create a placeholder thumbnail based on file type
+        const fileExtension = file.name.split('.').pop()?.toLowerCase() || '';
+
+        // Create a high-quality thumbnail based on file type
         const canvas = document.createElement("canvas");
         const ctx = canvas.getContext("2d");
 
@@ -132,95 +134,166 @@ export default function Index() {
           return;
         }
 
-        canvas.width = 180;
-        canvas.height = 180;
+        canvas.width = 200;
+        canvas.height = 200;
 
-        // Background with rounded corners effect
-        ctx.fillStyle = "#f5f5f5";
-        ctx.fillRect(0, 0, 180, 180);
+        // Create gradient background
+        const gradient = ctx.createRadialGradient(100, 100, 0, 100, 100, 100);
+        gradient.addColorStop(0, "#ffffff");
+        gradient.addColorStop(1, "#f8fafc");
+        ctx.fillStyle = gradient;
+        ctx.fillRect(0, 0, 200, 200);
 
-        // Add border
-        ctx.strokeStyle = "#e5e7eb";
-        ctx.lineWidth = 2;
-        ctx.strokeRect(1, 1, 178, 178);
+        // Add subtle border
+        ctx.strokeStyle = "#e2e8f0";
+        ctx.lineWidth = 1;
+        ctx.strokeRect(0, 0, 200, 200);
 
-        // Draw a simple 3D-like shape as placeholder with better design
-        const centerX = 90;
-        const centerY = 80;
+        // File type specific designs
+        const centerX = 100;
+        const centerY = 90;
 
-        // Shadow layer
-        ctx.fillStyle = "#94a3b8";
-        ctx.fillRect(centerX - 35, centerY + 5, 70, 50);
+        // Set colors based on file type
+        let primaryColor = "#2563eb";
+        let secondaryColor = "#1d4ed8";
+        let shadowColor = "#94a3b8";
+        let fileTypeLabel = "";
 
-        // Main shape
-        ctx.fillStyle = "#2563eb";
-        ctx.fillRect(centerX - 40, centerY - 10, 70, 50);
+        switch (fileExtension) {
+          case 'stl':
+            primaryColor = "#059669";
+            secondaryColor = "#047857";
+            shadowColor = "#6b7280";
+            fileTypeLabel = "STL";
+            break;
+          case 'step':
+          case 'stp':
+            primaryColor = "#dc2626";
+            secondaryColor = "#b91c1c";
+            shadowColor = "#6b7280";
+            fileTypeLabel = "STEP";
+            break;
+          case 'iges':
+          case 'igs':
+            primaryColor = "#7c3aed";
+            secondaryColor = "#6d28d9";
+            shadowColor = "#6b7280";
+            fileTypeLabel = "IGES";
+            break;
+          case 'sldprt':
+            primaryColor = "#ea580c";
+            secondaryColor = "#c2410c";
+            shadowColor = "#6b7280";
+            fileTypeLabel = "SLDPRT";
+            break;
+          case 'obj':
+            primaryColor = "#0891b2";
+            secondaryColor = "#0e7490";
+            shadowColor = "#6b7280";
+            fileTypeLabel = "OBJ";
+            break;
+          default:
+            fileTypeLabel = fileExtension.toUpperCase();
+        }
+
+        // Draw enhanced 3D cube with perspective
+        const size = 45;
+
+        // Shadow (drawn first, behind the object)
+        ctx.fillStyle = shadowColor;
+        ctx.globalAlpha = 0.3;
+        ctx.fillRect(centerX - size + 8, centerY + 8, size * 2, size);
+        ctx.globalAlpha = 1;
+
+        // Back face
+        ctx.fillStyle = shadowColor;
+        ctx.fillRect(centerX - size + 15, centerY - 15, size * 1.5, size);
+
+        // Left face
+        ctx.fillStyle = secondaryColor;
+        ctx.beginPath();
+        ctx.moveTo(centerX - size, centerY);
+        ctx.lineTo(centerX - size + 15, centerY - 15);
+        ctx.lineTo(centerX - size + 15, centerY - 15 + size);
+        ctx.lineTo(centerX - size, centerY + size);
+        ctx.closePath();
+        ctx.fill();
+
+        // Main front face
+        ctx.fillStyle = primaryColor;
+        ctx.fillRect(centerX - size, centerY, size * 1.5, size);
 
         // Top face
-        ctx.fillStyle = "#1d4ed8";
+        ctx.fillStyle = "#e2e8f0";
         ctx.beginPath();
-        ctx.moveTo(centerX - 40, centerY - 10);
-        ctx.lineTo(centerX - 30, centerY - 25);
-        ctx.lineTo(centerX + 40, centerY - 25);
-        ctx.lineTo(centerX + 30, centerY - 10);
+        ctx.moveTo(centerX - size, centerY);
+        ctx.lineTo(centerX - size + 15, centerY - 15);
+        ctx.lineTo(centerX - size + 15 + size * 1.5, centerY - 15);
+        ctx.lineTo(centerX - size + size * 1.5, centerY);
         ctx.closePath();
         ctx.fill();
 
-        // Right face
-        ctx.fillStyle = "#1e40af";
-        ctx.beginPath();
-        ctx.moveTo(centerX + 30, centerY - 10);
-        ctx.lineTo(centerX + 40, centerY - 25);
-        ctx.lineTo(centerX + 40, centerY + 15);
-        ctx.lineTo(centerX + 30, centerY + 40);
-        ctx.closePath();
-        ctx.fill();
+        // Add some geometric details
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 1;
+        ctx.globalAlpha = 0.7;
 
-        // Add file extension text
-        ctx.fillStyle = "#ffffff";
-        ctx.font = "bold 14px Arial, sans-serif";
+        // Grid lines on front face
+        for (let i = 1; i < 3; i++) {
+          const x = centerX - size + (size * 1.5 * i / 3);
+          ctx.beginPath();
+          ctx.moveTo(x, centerY);
+          ctx.lineTo(x, centerY + size);
+          ctx.stroke();
+        }
+
+        for (let i = 1; i < 3; i++) {
+          const y = centerY + (size * i / 3);
+          ctx.beginPath();
+          ctx.moveTo(centerX - size, y);
+          ctx.lineTo(centerX - size + size * 1.5, y);
+          ctx.stroke();
+        }
+
+        ctx.globalAlpha = 1;
+
+        // Add file extension label
+        ctx.fillStyle = "#374151";
+        ctx.font = "bold 14px 'Segoe UI', sans-serif";
         ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.shadowColor = "rgba(0,0,0,0.3)";
-        ctx.shadowOffsetX = 1;
-        ctx.shadowOffsetY = 1;
-        ctx.shadowBlur = 2;
-
-        const ext = file.name.split(".").pop()?.toUpperCase() || "FILE";
-        ctx.fillText(ext, centerX, centerY + 10);
-
-        // Reset shadow for file size
-        ctx.shadowColor = "transparent";
-        ctx.shadowOffsetX = 0;
-        ctx.shadowOffsetY = 0;
-        ctx.shadowBlur = 0;
+        ctx.fillText(fileTypeLabel, centerX, centerY + size + 25);
 
         // Add file size info
+        const fileSizeMB = (file.size / 1024 / 1024).toFixed(1);
         ctx.fillStyle = "#6b7280";
-        ctx.font = "11px Arial, sans-serif";
-        const sizeText = `${(file.size / 1024 / 1024).toFixed(1)}MB`;
-        ctx.fillText(sizeText, centerX, 155);
+        ctx.font = "10px 'Segoe UI', sans-serif";
+        ctx.fillText(`${fileSizeMB} MB`, centerX, centerY + size + 40);
 
-        // Convert to data URL
-        const dataURL = canvas.toDataURL("image/png", 0.9);
-        resolve(dataURL);
+        // Add small 3D icon in corner
+        ctx.fillStyle = primaryColor;
+        ctx.font = "bold 12px 'Segoe UI', sans-serif";
+        ctx.textAlign = "left";
+        ctx.fillText("3D", 10, 20);
 
+        resolve(canvas.toDataURL("image/png"));
       } catch (error) {
         console.error('Error generating thumbnail:', error);
-        // Fallback: simple colored rectangle with text
+        // Fallback to a simple colored rectangle
         const canvas = document.createElement("canvas");
         const ctx = canvas.getContext("2d");
         if (ctx) {
-          canvas.width = 180;
-          canvas.height = 180;
-          ctx.fillStyle = "#e5e7eb";
-          ctx.fillRect(0, 0, 180, 180);
-          ctx.fillStyle = "#374151";
-          ctx.font = "14px Arial";
+          canvas.width = 200;
+          canvas.height = 200;
+          ctx.fillStyle = "#e2e8f0";
+          ctx.fillRect(0, 0, 200, 200);
+          ctx.fillStyle = "#6b7280";
+          ctx.font = "16px Arial";
           ctx.textAlign = "center";
-          ctx.fillText("Preview", 90, 90);
+          ctx.fillText("3D File", 100, 100);
+          resolve(canvas.toDataURL("image/png"));
+        } else {
+          resolve('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==');
         }
-        resolve(canvas.toDataURL("image/png"));
       }
     });
   };
