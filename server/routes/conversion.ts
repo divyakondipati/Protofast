@@ -48,7 +48,7 @@ router.post('/upload-3d', upload.single('file'), async (req, res) => {
       return res.json({
         success: true,
         originalPath: filePath,
-        previewPath: filePath,
+        previewPath: `/api/conversion/files/${path.basename(filePath)}`,
         fileType: 'stl',
         fileName: originalname,
         size
@@ -62,7 +62,7 @@ router.post('/upload-3d', upload.single('file'), async (req, res) => {
       return res.json({
         success: true,
         originalPath: filePath,
-        previewPath: conversionResult.gltfPath,
+        previewPath: `/api/conversion/converted/${path.basename(conversionResult.gltfPath)}`,
         fileType: 'gltf',
         fileName: originalname,
         size
