@@ -55,6 +55,18 @@ interface MinimumPriceSettings {
   amount: number;
 }
 
+interface DiscountSettings {
+  enabled: boolean;
+  percentage: number;
+}
+
+interface VolumeDiscountSlab {
+  id: string;
+  minVolume: number;
+  discount: number;
+  label: string;
+}
+
 export default function Admin() {
   const { user, isAuthenticated } = useAuth();
   const [materials, setMaterials] = useState<MaterialsByType>(INITIAL_MATERIALS);
@@ -78,6 +90,28 @@ export default function Admin() {
   const [minimumPriceSettings, setMinimumPriceSettings] = useState<MinimumPriceSettings>(() => {
     const saved = localStorage.getItem('minimumPriceSettings');
     return saved ? JSON.parse(saved) : { enabled: true, amount: 200 };
+  });
+
+  // Discount settings
+  const [discountSettings, setDiscountSettings] = useState<DiscountSettings>(() => {
+    const saved = localStorage.getItem('discountSettings');
+    return saved ? JSON.parse(saved) : { enabled: false, percentage: 0 };
+  });
+
+  // Volume discount slabs
+  const [volumeDiscountSlabs, setVolumeDiscountSlabs] = useState<VolumeDiscountSlab[]>(() => {
+    const saved = localStorage.getItem('volumeDiscountSlabs');
+    return saved ? JSON.parse(saved) : [
+      { id: '1', minVolume: 2000, discount: 5, label: 'Large Order' },
+      { id: '2', minVolume: 4000, discount: 10, label: 'Bulk Order' },
+      { id: '3', minVolume: 8000, discount: 15, label: 'Enterprise Order' }
+    ];
+  });
+
+  const [newSlab, setNewSlab] = useState<Omit<VolumeDiscountSlab, 'id'>>({
+    minVolume: 0,
+    discount: 0,
+    label: ''
   });
 
   // Check if user is admin (for demo, any authenticated user is admin)
@@ -199,6 +233,40 @@ export default function Admin() {
   const handleMinimumPriceUpdate = (settings: MinimumPriceSettings) => {
     setMinimumPriceSettings(settings);
     localStorage.setItem('minimumPriceSettings', JSON.stringify(settings));
+  };
+
+  const handleDiscountUpdate = (settings: DiscountSettings) => {
+    setDiscountSettings(settings);
+    localStorage.setItem('discountSettings', JSON.stringify(settings));
+  };
+
+  const handleVolumeSlabsUpdate = (slabs: VolumeDiscountSlab[]) => {
+    setVolumeDiscountSlabs(slabs);
+    localStorage.setItem('volumeDiscountSlabs', JSON.stringify(slabs));
+  };
+
+  const addVolumeSlab = () => {
+    if (newSlab.minVolume > 0 && newSlab.discount > 0 && newSlab.label.trim()) {
+      const newSlabWithId = {
+        ...newSlab,
+        id: Date.now().toString()
+      };
+      const updatedSlabs = [...volumeDiscountSlabs, newSlabWithId].sort((a, b) => a.minVolume - b.minVolume);
+      handleVolumeSlabsUpdate(updatedSlabs);
+      setNewSlab({ minVolume: 0, discount: 0, label: '' });
+    }
+  };
+
+  const removeVolumeSlab = (id: string) => {
+    const updatedSlabs = volumeDiscountSlabs.filter(slab => slab.id !== id);
+    handleVolumeSlabsUpdate(updatedSlabs);
+  };
+
+  const updateVolumeSlab = (id: string, field: keyof Omit<VolumeDiscountSlab, 'id'>, value: any) => {
+    const updatedSlabs = volumeDiscountSlabs.map(slab =>
+      slab.id === id ? { ...slab, [field]: value } : slab
+    );
+    handleVolumeSlabsUpdate(updatedSlabs);
   };
 
   return (
