@@ -569,24 +569,73 @@ export default function Index() {
     0,
   );
 
-  // Calculate tax and final amounts
+  // Calculate tax and final amounts with discounts
   const calculateTaxDetails = () => {
     const subtotal = totalCost;
-    const cgstAmount = quotationCharges.igst > 0 ? 0 : (subtotal * quotationCharges.cgst) / 100;
-    const sgstAmount = quotationCharges.igst > 0 ? 0 : (subtotal * quotationCharges.sgst) / 100;
-    const igstAmount = quotationCharges.igst > 0 ? (subtotal * quotationCharges.igst) / 100 : 0;
+
+    // Get discount settings
+    const discountSettings = JSON.parse(localStorage.getItem('discountSettings') || '{"enabled": false, "percentage": 0}');
+    const volumeDiscountSlabs = JSON.parse(localStorage.getItem('volumeDiscountSlabs') || '[]');
+
+    // Calculate total volume
+    const totalVolume = uploadedFiles.reduce((sum, file) => sum + (file.volume * file.quantity), 0);
+
+    // Calculate volume-based discount
+    let volumeDiscount = 0;
+    let appliedVolumeDiscount = '';
+    for (const slab of volumeDiscountSlabs.sort((a: any, b: any) => b.minVolume - a.minVolume)) {
+      if (totalVolume >= slab.minVolume) {
+        volumeDiscount = slab.discount;
+        appliedVolumeDiscount = `${slab.discount}% (${slab.label})`;
+        break;
+      }
+    }
+
+    // Calculate near-slab notification
+    let nearSlabMessage = '';
+    const sortedSlabs = volumeDiscountSlabs.sort((a: any, b: any) => a.minVolume - b.minVolume);
+    for (const slab of sortedSlabs) {
+      if (totalVolume < slab.minVolume) {
+        const threshold = slab.minVolume * 0.7; // 70% threshold
+        if (totalVolume >= threshold) {
+          const remaining = slab.minVolume - totalVolume;
+          nearSlabMessage = `To get ${slab.discount}% extra discount (${slab.label}), add ${remaining.toFixed(0)} cm³ more volume.`;
+        }
+        break;
+      }
+    }
+
+    // Calculate discounts
+    const regularDiscountAmount = discountSettings.enabled ? (subtotal * discountSettings.percentage) / 100 : 0;
+    const volumeDiscountAmount = (subtotal * volumeDiscount) / 100;
+    const totalDiscountAmount = regularDiscountAmount + volumeDiscountAmount;
+    const afterDiscount = subtotal - totalDiscountAmount;
+
+    // Calculate taxes on discounted amount
+    const cgstAmount = quotationCharges.igst > 0 ? 0 : (afterDiscount * quotationCharges.cgst) / 100;
+    const sgstAmount = quotationCharges.igst > 0 ? 0 : (afterDiscount * quotationCharges.sgst) / 100;
+    const igstAmount = quotationCharges.igst > 0 ? (afterDiscount * quotationCharges.igst) / 100 : 0;
     const totalTax = cgstAmount + sgstAmount + igstAmount;
-    const totalAfterTax = subtotal + totalTax;
+    const totalAfterTax = afterDiscount + totalTax;
     const grandTotal = totalAfterTax + quotationCharges.packagingCharges + quotationCharges.courierCharges;
 
     return {
       subtotal,
+      regularDiscountAmount,
+      volumeDiscountAmount,
+      appliedVolumeDiscount,
+      totalDiscountAmount,
+      afterDiscount,
       cgstAmount,
       sgstAmount,
       igstAmount,
       totalTax,
       totalAfterTax,
-      grandTotal
+      grandTotal,
+      totalVolume,
+      nearSlabMessage,
+      discountSettings,
+      volumeDiscount
     };
   };
 
