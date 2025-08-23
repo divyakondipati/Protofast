@@ -1385,6 +1385,28 @@ export default function Index() {
                       <span className="font-medium">₹{taxDetails.subtotal.toLocaleString('en-IN')}</span>
                     </div>
 
+                    {/* Discount Section */}
+                    {(taxDetails.regularDiscountAmount > 0 || taxDetails.volumeDiscountAmount > 0) && (
+                      <>
+                        {taxDetails.regularDiscountAmount > 0 && (
+                          <div className="flex justify-between items-center text-green-600">
+                            <span>Discount ({taxDetails.discountSettings.percentage}%):</span>
+                            <span>- ₹{taxDetails.regularDiscountAmount.toLocaleString('en-IN')}</span>
+                          </div>
+                        )}
+                        {taxDetails.volumeDiscountAmount > 0 && (
+                          <div className="flex justify-between items-center text-green-600">
+                            <span>Volume Discount {taxDetails.appliedVolumeDiscount}:</span>
+                            <span>- ₹{taxDetails.volumeDiscountAmount.toLocaleString('en-IN')}</span>
+                          </div>
+                        )}
+                        <div className="flex justify-between items-center font-medium border-b pb-2">
+                          <span>After Discount:</span>
+                          <span>₹{taxDetails.afterDiscount.toLocaleString('en-IN')}</span>
+                        </div>
+                      </>
+                    )}
+
                     {quotationCharges.igst > 0 ? (
                       <div className="flex justify-between items-center">
                         <span className="text-gray-600">IGST ({quotationCharges.igst}%):</span>
