@@ -1244,6 +1244,29 @@ export default function Index() {
                     />
                   </div>
 
+                  <div className="grid grid-cols-2 gap-3">
+                    <div className="space-y-2">
+                      <Label htmlFor="clientEmail">Email *</Label>
+                      <Input
+                        id="clientEmail"
+                        type="email"
+                        value={clientInfo.email}
+                        onChange={(e) => setClientInfo(prev => ({ ...prev, email: e.target.value }))}
+                        placeholder="client@example.com"
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="clientPhone">Phone *</Label>
+                      <Input
+                        id="clientPhone"
+                        type="tel"
+                        value={clientInfo.phone}
+                        onChange={(e) => setClientInfo(prev => ({ ...prev, phone: e.target.value }))}
+                        placeholder="+91 9876543210"
+                      />
+                    </div>
+                  </div>
+
                   <div className="space-y-2">
                     <Label htmlFor="gstNumber">GST Number</Label>
                     <Input
