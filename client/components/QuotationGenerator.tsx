@@ -237,7 +237,7 @@ const QuotationGenerator: React.FC<QuotationGeneratorProps> = ({ quotationData }
             </tr>
             <tr class="grand-total">
                 <td colspan="9"><strong>GRAND TOTAL</strong></td>
-                <td><strong>₹${quotationData.taxDetails.grandTotal.toLocaleString('en-IN')}</strong></td>
+                <td><strong>��${quotationData.taxDetails.grandTotal.toLocaleString('en-IN')}</strong></td>
             </tr>
         </tbody>
     </table>
@@ -279,7 +279,85 @@ const QuotationGenerator: React.FC<QuotationGeneratorProps> = ({ quotationData }
   };
 
   const sendEmail = async () => {
-    alert('Email functionality will be implemented with backend integration');
+    try {
+      // Update date/time to current moment
+      const now = new Date();
+      setCurrentDate(now);
+
+      // Get the actual quotation number (this will increment the counter)
+      const actualQuotationNumber = quotationNumberService.getNextQuotationNumber();
+      setQuotationNumber(actualQuotationNumber);
+
+      // Store quotation data
+      const quotationRecord = quotationNumberService.generateQuotation(
+        quotationData.clientInfo,
+        quotationData.files,
+        quotationData.charges
+      );
+
+      // Prepare email data
+      const emailData = {
+        to: quotationData.clientInfo.name,
+        subject: `Quotation ${actualQuotationNumber} - 3D Printing Services`,
+        quotationNumber: actualQuotationNumber,
+        clientInfo: quotationData.clientInfo,
+        files: quotationData.files,
+        charges: quotationData.charges,
+        grandTotal: quotationData.taxDetails.grandTotal
+      };
+
+      // For now, show a detailed message with email content
+      const emailContent = `
+Email Details:
+To: ${quotationData.clientInfo.name}
+Subject: Quotation ${actualQuotationNumber} - 3D Printing Services
+
+Dear ${quotationData.clientInfo.name},
+
+Thank you for your interest in our 3D printing services. Please find your quotation details below:
+
+Quotation Number: ${actualQuotationNumber}
+Date: ${formatDate(now)}
+Time: ${formatTime(now)}
+
+Items Summary:
+${quotationData.files.map(file => `- ${file.file.name} (Qty: ${file.quantity}) - ₹${file.estimatedCost.toLocaleString('en-IN')}`).join('\n')}
+
+Grand Total: ₹${quotationData.taxDetails.grandTotal.toLocaleString('en-IN')}
+
+Please contact us if you have any questions.
+
+Best regards,
+Protoforgelabs Private Limited
+      `;
+
+      // Show email preview
+      if (confirm(`Email content prepared. Would you like to copy the email content to clipboard?\n\n${emailContent.substring(0, 200)}...`)) {
+        navigator.clipboard.writeText(emailContent);
+        alert('Email content copied to clipboard! You can now paste it into your email client.');
+      }
+
+      // In a real implementation, you would send this to a backend API:
+      /*
+      const response = await fetch('/api/send-quotation-email', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(emailData)
+      });
+
+      if (response.ok) {
+        alert('Quotation sent successfully via email!');
+      } else {
+        throw new Error('Failed to send email');
+      }
+      */
+
+    } catch (error) {
+      console.error('Error sending email:', error);
+      alert('Error preparing email. Please try again.');
+    }
   };
 
   return (
