@@ -292,12 +292,27 @@ export default function Admin() {
               <span className="text-sm text-gray-600">
                 Welcome, <span className="font-medium">{user?.fullName}</span>
               </span>
+              <Link to="/client-quotations">
+                <Button variant="outline" size="sm">
+                  <FileText className="w-4 h-4 mr-2" />
+                  Client Quotations
+                </Button>
+              </Link>
               <Link to="/">
                 <Button variant="outline" size="sm">
                   <ArrowLeft className="w-4 h-4 mr-2" />
                   Back to Home
                 </Button>
               </Link>
+              <Button
+                onClick={signOut}
+                variant="ghost"
+                size="sm"
+                className="text-red-600 hover:text-red-700 hover:bg-red-50"
+              >
+                <LogOut className="w-4 h-4 mr-2" />
+                Sign Out
+              </Button>
             </div>
           </div>
         </div>
