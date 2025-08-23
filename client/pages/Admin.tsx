@@ -68,7 +68,7 @@ interface VolumeDiscountSlab {
 }
 
 export default function Admin() {
-  const { user, isAuthenticated } = useAuth();
+  const { user, isAuthenticated, signOut } = useAuth();
   const [materials, setMaterials] = useState<MaterialsByType>(INITIAL_MATERIALS);
   const [editingMaterial, setEditingMaterial] = useState<{
     printType: string;
