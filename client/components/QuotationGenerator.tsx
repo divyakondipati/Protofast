@@ -1,7 +1,9 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Download, Mail, FileText } from 'lucide-react';
+import { quotationNumberService } from '@/services/quotationNumberService';
+import { generateQuotationPDF } from '@/components/PDFGenerator';
 
 interface UploadedFile {
   id: string;
@@ -51,8 +53,14 @@ interface QuotationGeneratorProps {
 
 const QuotationGenerator: React.FC<QuotationGeneratorProps> = ({ quotationData }) => {
   const [isGenerating, setIsGenerating] = useState(false);
-  const [quotationNumber] = useState(`QT${Date.now().toString().slice(-6)}`);
-  const [currentDate] = useState(new Date());
+  const [quotationNumber, setQuotationNumber] = useState('');
+  const [currentDate, setCurrentDate] = useState(new Date());
+
+  useEffect(() => {
+    // Get next quotation number when component mounts
+    const nextQuotationNumber = quotationNumberService.peekNextQuotationNumber();
+    setQuotationNumber(nextQuotationNumber);
+  }, []);
 
   const formatDate = (date: Date) => {
     const day = date.getDate().toString().padStart(2, '0');
@@ -89,19 +97,27 @@ const QuotationGenerator: React.FC<QuotationGeneratorProps> = ({ quotationData }
   const generatePDF = async () => {
     setIsGenerating(true);
     try {
-      // Simple download approach without external libraries
-      const quotationHTML = generateQuotationHTML();
-      const blob = new Blob([quotationHTML], { type: 'text/html' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `Quotation_${quotationNumber}_${formatDate(currentDate)}.html`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
+      // Update date/time to current moment
+      const now = new Date();
+      setCurrentDate(now);
+
+      // Get the actual quotation number (this will increment the counter)
+      const actualQuotationNumber = quotationNumberService.getNextQuotationNumber();
+      setQuotationNumber(actualQuotationNumber);
+
+      // Store quotation data
+      quotationNumberService.generateQuotation(
+        quotationData.clientInfo,
+        quotationData.files,
+        quotationData.charges
+      );
+
+      // Generate PDF using the new PDF generator
+      await generateQuotationPDF(quotationData, actualQuotationNumber);
+
     } catch (error) {
       console.error('Error generating PDF:', error);
+      alert('Error generating PDF. Please try again.');
     } finally {
       setIsGenerating(false);
     }
