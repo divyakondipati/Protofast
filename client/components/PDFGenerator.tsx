@@ -371,22 +371,23 @@ export const generateQuotationPDF = (quotationData: any, quotationNumber: string
         </thead>
         <tbody>
             ${quotationData.files.map((file: any, index: number) => {
-                const name = file.file.name as string;
+                const rawName = (file?.file?.name || file?.name || file?.fileName || file?.originalName || 'Item');
+                const name = String(rawName);
                 const truncated = name.length > 40 ? name.slice(0, 37) + '…' : name;
                 return `
                 <tr>
                     <td style="text-align: center;">${index + 1}</td>
                     <td class="thumbnail-cell">
-                        <img src="${file.thumbnail}" alt="Preview" class="thumbnail-img" onerror="this.style.display='none'"/>
+                        <img src="${file.thumbnail || ''}" alt="Preview" class="thumbnail-img" onerror="this.style.display='none'"/>
                     </td>
                     <td>
                       <div title="${name}">${truncated}</div>
                       ${name.length > 40 ? `<div class="filename-full">${name}</div>` : ''}
                     </td>
                     <td style="text-align: center;">${(file.printType || '').toString().toUpperCase()}</td>
-                    <td>${file.material}</td>
-                    <td>${file.finish}</td>
-                    <td style="text-align: center;">${file.quantity}</td>
+                    <td>${file.material || ''}</td>
+                    <td>${file.finish || ''}</td>
+                    <td style="text-align: center;">${Number(file.quantity || 0)}</td>
                     <td style="text-align: right;">${Number(file.volume || 0).toFixed(2)}</td>
                     <td style="text-align: right;">${Number(file.weight || 0).toFixed(2)}</td>
                     <td style="text-align: right;">₹${Number(file.estimatedCost || 0).toLocaleString('en-IN')}</td>
