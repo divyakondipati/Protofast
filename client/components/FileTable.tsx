@@ -80,7 +80,7 @@ export default function FileTable({
                     <div className="text-xs text-gray-400">
                       {file.isCalculatingVolume ? (
                         <span className="inline-flex items-center">
-                          <div className="animate-spin rounded-full h-3 w-3 border-b-2 border-blue-600 mr-1"></div>
+                          <span className="inline-block animate-spin rounded-full h-3 w-3 border-b-2 border-blue-600 mr-1"></span>
                           Calculating volume...
                         </span>
                       ) : (
@@ -277,7 +277,7 @@ function FileCard({ file, index, materials, printTypes, finishes, onUpdateFile, 
             <p className="text-xs text-gray-400">
               {file.isCalculatingVolume ? (
                 <span className="inline-flex items-center">
-                  <div className="animate-spin rounded-full h-3 w-3 border-b-2 border-blue-600 mr-1"></div>
+                  <span className="inline-block animate-spin rounded-full h-3 w-3 border-b-2 border-blue-600 mr-1"></span>
                   Calculating volume...
                 </span>
               ) : (
