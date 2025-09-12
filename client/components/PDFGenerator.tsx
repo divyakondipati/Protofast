@@ -95,200 +95,209 @@ export const generateQuotationPDF = (quotationData: any, quotationNumber: string
     <style>
         @page {
             size: A4;
-            margin: 20mm;
+            margin: 20mm 18mm; /* Top/Bottom 20mm, Left/Right 18mm */
             @bottom-right {
                 content: "Page " counter(page) " of " counter(pages);
-                font-size: 10px;
+                font-size: 9pt;
                 color: #666;
             }
         }
-        
-        body { 
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
-            margin: 0; 
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
             padding: 0;
-            color: #333; 
-            font-size: 11px;
+            color: #333;
+            font-size: 10pt; /* print body size */
             line-height: 1.4;
         }
-        
+
         .page-break {
             page-break-before: always;
         }
-        
-        .header { 
-            text-align: center; 
-            border-bottom: 2px solid #2563eb; 
-            padding-bottom: 15px; 
-            margin-bottom: 20px; 
+
+        .header {
+            text-align: center;
+            border-bottom: 2px solid #2563eb;
+            padding-bottom: 12px;
+            margin-bottom: 16px;
         }
-        
-        .company-name { 
-            font-size: 22px; 
-            font-weight: bold; 
-            color: #2563eb; 
-            margin-bottom: 8px; 
+
+        .company-name {
+            font-size: 20pt;
+            font-weight: bold;
+            color: #2563eb;
+            margin-bottom: 6px;
         }
-        
-        .quotation-title { 
-            font-size: 18px; 
-            margin-bottom: 15px; 
+
+        .quotation-title {
+            font-size: 18pt;
+            margin-bottom: 12px;
             font-weight: bold;
         }
-        
+
         .quotation-info {
-            font-size: 10px;
+            font-size: 10pt;
             color: #666;
         }
-        
-        .info-grid { 
-            display: grid; 
-            grid-template-columns: 1fr 1fr; 
-            gap: 20px; 
-            margin-bottom: 20px; 
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 16px;
         }
-        
-        .info-section { 
-            border: 1px solid #ddd; 
-            padding: 12px; 
-            border-radius: 4px; 
+
+        .info-section {
+            border: 1px solid #ddd;
+            padding: 12px;
+            border-radius: 4px;
             background-color: #fafafa;
         }
-        
-        .info-section h3 { 
-            margin: 0 0 8px 0; 
-            color: #2563eb; 
-            border-bottom: 1px solid #eee; 
-            padding-bottom: 4px; 
-            font-size: 12px;
+
+        .info-section h3 {
+            margin: 0 0 8px 0;
+            color: #2563eb;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 4px;
+            font-size: 12pt;
         }
-        
+
         .info-content {
-            font-size: 10px;
+            font-size: 10pt;
             line-height: 1.5;
+            word-break: break-word;
         }
-        
-        table { 
-            width: 100%; 
-            border-collapse: collapse; 
-            margin: 15px 0; 
-            font-size: 9px;
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 12px 0;
+            font-size: 10pt; /* table text size */
         }
-        
-        th, td { 
-            border: 1px solid #ddd; 
-            padding: 6px 4px; 
-            text-align: left; 
+
+        th, td {
+            border: 1px solid #ddd;
+            padding: 8px 6px;
+            text-align: left;
             vertical-align: top;
+            word-break: break-word;
         }
-        
-        th { 
-            background-color: #f8f9fa; 
-            font-weight: bold; 
-            font-size: 8px;
+
+        th {
+            background-color: #f8f9fa;
+            font-weight: bold;
+            font-size: 10pt;
             text-align: center;
         }
-        
+
         .thumbnail-cell {
             width: 40px;
             text-align: center;
         }
-        
+
         .thumbnail-img {
             width: 35px;
             height: 35px;
             object-fit: contain;
             border-radius: 2px;
+            background: #f5f5f5;
         }
-        
-        .total-row { 
-            background-color: #f8f9fa; 
-            font-weight: bold; 
+
+        .filename-full {
+            font-size: 8.5pt; /* footnote size */
+            color: #666;
+            margin-top: 2px;
         }
-        
+
+        .total-row {
+            background-color: #f8f9fa;
+            font-weight: bold;
+        }
+
         .discount-row {
             background-color: #e8f5e8;
             color: #2d5a2d;
         }
-        
-        .grand-total { 
-            background-color: #2563eb; 
-            color: white; 
-            font-size: 11px; 
+
+        .grand-total {
+            background-color: #2563eb;
+            color: white;
+            font-size: 12pt;
             font-weight: bold;
         }
-        
-        .notes { 
-            background-color: #f8f9fa; 
-            padding: 12px; 
-            margin: 15px 0; 
-            border-radius: 4px; 
+
+        .notes {
+            background-color: #f8f9fa;
+            padding: 12px;
+            margin: 12px 0;
+            border-radius: 4px;
             border-left: 4px solid #2563eb;
         }
-        
+
         .notes h3 {
             margin-top: 0;
-            font-size: 11px;
+            font-size: 11pt;
             color: #2563eb;
         }
-        
+
         .notes ul {
-            margin: 8px 0;
-            padding-left: 20px;
+            margin: 6px 0;
+            padding-left: 18px;
         }
-        
+
         .notes li {
             margin-bottom: 3px;
-            font-size: 9px;
+            font-size: 9pt;
         }
-        
-        .terms { 
-            margin-top: 20px; 
+
+        .terms {
+            margin-top: 16px;
         }
-        
+
         .terms h3 {
-            font-size: 11px;
+            font-size: 11pt;
             color: #2563eb;
             margin-bottom: 8px;
         }
-        
+
         .bank-table {
             width: 70%;
-            margin-top: 10px;
+            margin-top: 8px;
         }
-        
+
         .bank-table th {
             background-color: #e3f2fd;
-            font-size: 9px;
+            font-size: 9pt;
         }
-        
+
         .bank-table td {
-            font-size: 9px;
+            font-size: 9pt;
         }
-        
-        .signature-section { 
-            margin-top: 40px; 
-            display: grid; 
-            grid-template-columns: 1fr 1fr; 
-            gap: 40px; 
+
+        .signature-section {
+            margin-top: 32px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 32px;
         }
-        
-        .signature-box { 
-            border-top: 1px solid #333; 
-            padding-top: 8px; 
-            text-align: center; 
-            font-size: 10px;
+
+        .signature-box {
+            border-top: 1px solid #333;
+            padding-top: 8px;
+            text-align: center;
+            font-size: 10pt;
         }
-        
+
         .page-number {
             position: fixed;
             bottom: 10mm;
             right: 10mm;
-            font-size: 9px;
+            font-size: 9pt;
             color: #666;
         }
-        
-        @media print { 
+
+        @media print {
             body { margin: 0; }
             .no-print { display: none; }
         }
@@ -329,35 +338,41 @@ export const generateQuotationPDF = (quotationData: any, quotationNumber: string
     <table>
         <thead>
             <tr>
-                <th style="width: 25px;">S.No</th>
+                <th style="width: 22px;">S.No</th>
                 <th style="width: 40px;">Preview</th>
                 <th>Item Description</th>
-                <th style="width: 50px;">Print Type</th>
-                <th style="width: 60px;">Material</th>
-                <th style="width: 45px;">Finish</th>
-                <th style="width: 30px;">Qty</th>
-                <th style="width: 50px;">Volume (cm³)</th>
-                <th style="width: 50px;">Weight (g)</th>
-                <th style="width: 60px;">Amount (₹)</th>
+                <th style="width: 55px;">Type</th>
+                <th style="width: 70px;">Material</th>
+                <th style="width: 50px;">Finish</th>
+                <th style="width: 32px;">Qty</th>
+                <th style="width: 60px;">Volume (cm³)</th>
+                <th style="width: 60px;">Weight (g)</th>
+                <th style="width: 70px;">Amount (₹)</th>
             </tr>
         </thead>
         <tbody>
-            ${quotationData.files.map((file: any, index: number) => `
+            ${quotationData.files.map((file: any, index: number) => {
+                const name = file.file.name as string;
+                const truncated = name.length > 40 ? name.slice(0, 37) + '…' : name;
+                return `
                 <tr>
                     <td style="text-align: center;">${index + 1}</td>
                     <td class="thumbnail-cell">
                         <img src="${file.thumbnail}" alt="Preview" class="thumbnail-img" onerror="this.style.display='none'"/>
                     </td>
-                    <td>${file.file.name}</td>
-                    <td style="text-align: center;">${file.printType.toUpperCase()}</td>
+                    <td>
+                      <div title="${name}">${truncated}</div>
+                      ${name.length > 40 ? `<div class="filename-full">${name}</div>` : ''}
+                    </td>
+                    <td style="text-align: center;">${(file.printType || '').toString().toUpperCase()}</td>
                     <td>${file.material}</td>
                     <td>${file.finish}</td>
                     <td style="text-align: center;">${file.quantity}</td>
-                    <td style="text-align: right;">${file.volume.toFixed(2)}</td>
-                    <td style="text-align: right;">${file.weight.toFixed(2)}</td>
-                    <td style="text-align: right;">₹${file.estimatedCost.toLocaleString('en-IN')}</td>
-                </tr>
-            `).join('')}
+                    <td style="text-align: right;">${Number(file.volume || 0).toFixed(2)}</td>
+                    <td style="text-align: right;">${Number(file.weight || 0).toFixed(2)}</td>
+                    <td style="text-align: right;">₹${Number(file.estimatedCost || 0).toLocaleString('en-IN')}</td>
+                </tr>`;
+            }).join('')}
             <tr class="total-row">
                 <td colspan="9"><strong>Subtotal</strong></td>
                 <td style="text-align: right;"><strong>₹${subtotal.toLocaleString('en-IN')}</strong></td>
