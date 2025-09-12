@@ -44,7 +44,7 @@ interface QuotationData {
 export default function ClientQuotations() {
   const { user, isAuthenticated } = useAuth();
   const [quotations, setQuotations] = useState<QuotationData[]>([]);
-  const [filteredQuotations, setFilteredQuotations] = useState<QuotationData[]>([]);
+  // derived filtered list will be computed using useMemo
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
   const [dateFilter, setDateFilter] = useState('all');
