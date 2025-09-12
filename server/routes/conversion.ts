@@ -1,9 +1,15 @@
 import express from "express";
 import multer from "multer";
 import path from "path";
+import { promises as fs } from "fs";
 import { cadConversionService } from "../services/cadConversionService.js";
 
 const router = express.Router();
+
+const thumbnailsDir = path.join(process.cwd(), "uploads", "thumbnails");
+(async () => {
+  try { await fs.mkdir(thumbnailsDir, { recursive: true }); } catch {}
+})();
 
 // Configure multer for file uploads
 const storage = multer.diskStorage({
@@ -126,6 +132,38 @@ router.get("/converted/:filename", (req, res) => {
   res.sendFile(filePath, (err) => {
     if (err) {
       res.status(404).json({ error: "Converted file not found" });
+    }
+  });
+});
+
+// Save thumbnail PNG from data URL
+router.post("/save-thumbnail", async (req, res) => {
+  try {
+    const { image, source } = req.body || {};
+    if (!image || typeof image !== 'string' || !image.startsWith('data:image')) {
+      return res.status(400).json({ error: 'Invalid image data' });
+    }
+    const base64 = image.split(',')[1];
+    const buffer = Buffer.from(base64, 'base64');
+    const baseName = source ? path.basename(source, path.extname(source)) : `thumb-${Date.now()}`;
+    const fileName = `${baseName}.png`;
+    const filePath = path.join(thumbnailsDir, fileName);
+    await fs.writeFile(filePath, buffer);
+    return res.json({ success: true, url: `/api/conversion/thumbnails/${fileName}` });
+  } catch (e) {
+    console.error('save-thumbnail error', e);
+    return res.status(500).json({ error: 'Failed to save thumbnail' });
+  }
+});
+
+// Serve thumbnails
+router.get("/thumbnails/:filename", (req, res) => {
+  res.set("Cache-Control", "public, max-age=31536000, immutable");
+  const filename = req.params.filename;
+  const filePath = path.join(thumbnailsDir, filename);
+  res.sendFile(filePath, (err) => {
+    if (err) {
+      res.status(404).json({ error: "Thumbnail not found" });
     }
   });
 });
