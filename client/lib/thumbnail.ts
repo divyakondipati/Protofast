@@ -1,127 +1,124 @@
-export async function generateThumbnail(file: File): Promise<string> {
-  return new Promise((resolve) => {
-    try {
-      const fileExtension = file.name.split(".").pop()?.toLowerCase() || "";
-      const canvas = document.createElement("canvas");
-      const ctx = canvas.getContext("2d");
-      if (!ctx) {
-        resolve(
-          "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==",
-        );
-        return;
-      }
-      canvas.width = 200;
-      canvas.height = 200;
-      const gradient = ctx.createRadialGradient(100, 100, 0, 100, 100, 100);
-      gradient.addColorStop(0, "#ffffff");
-      gradient.addColorStop(1, "#f8fafc");
-      ctx.fillStyle = gradient;
-      ctx.fillRect(0, 0, 200, 200);
-      ctx.strokeStyle = "#e2e8f0";
-      ctx.lineWidth = 1;
-      ctx.strokeRect(0, 0, 200, 200);
-      const centerX = 100,
-        centerY = 90;
-      let primaryColor = "#2563eb",
-        secondaryColor = "#1d4ed8",
-        shadowColor = "#94a3b8",
-        fileTypeLabel = "";
-      switch (fileExtension) {
-        case "stl":
-          primaryColor = "#059669";
-          secondaryColor = "#047857";
-          shadowColor = "#6b7280";
-          fileTypeLabel = "STL";
-          break;
-        case "step":
-        case "stp":
-          primaryColor = "#dc2626";
-          secondaryColor = "#b91c1c";
-          shadowColor = "#6b7280";
-          fileTypeLabel = "STEP";
-          break;
-        case "iges":
-        case "igs":
-          primaryColor = "#7c3aed";
-          secondaryColor = "#6d28d9";
-          shadowColor = "#6b7280";
-          fileTypeLabel = "IGES";
-          break;
-        case "sldprt":
-          primaryColor = "#ea580c";
-          secondaryColor = "#c2410c";
-          shadowColor = "#6b7280";
-          fileTypeLabel = "SLDPRT";
-          break;
-        case "obj":
-          primaryColor = "#0891b2";
-          secondaryColor = "#0e7490";
-          shadowColor = "#6b7280";
-          fileTypeLabel = "OBJ";
-          break;
-        default:
-          fileTypeLabel = fileExtension.toUpperCase();
-      }
-      const size = 45;
-      ctx.fillStyle = shadowColor;
-      ctx.globalAlpha = 0.3;
-      ctx.fillRect(centerX - size + 8, centerY + 8, size * 2, size);
-      ctx.globalAlpha = 1;
-      ctx.fillStyle = shadowColor;
-      ctx.fillRect(centerX - size + 15, centerY - 15, size * 1.5, size);
-      ctx.fillStyle = secondaryColor;
-      ctx.beginPath();
-      ctx.moveTo(centerX - size, centerY);
-      ctx.lineTo(centerX - size + 15, centerY - 15);
-      ctx.lineTo(centerX - size + 15, centerY - 15 + size);
-      ctx.lineTo(centerX - size, centerY + size);
-      ctx.closePath();
-      ctx.fill();
-      ctx.fillStyle = primaryColor;
-      ctx.fillRect(centerX - size, centerY, size * 1.5, size);
-      ctx.fillStyle = "#e2e8f0";
-      ctx.beginPath();
-      ctx.moveTo(centerX - size, centerY);
-      ctx.lineTo(centerX - size + 15, centerY - 15);
-      ctx.lineTo(centerX - size + 15 + size * 1.5, centerY - 15);
-      ctx.lineTo(centerX - size + size * 1.5, centerY);
-      ctx.closePath();
-      ctx.fill();
-      ctx.strokeStyle = "#ffffff";
-      ctx.lineWidth = 1;
-      ctx.globalAlpha = 0.7;
-      for (let i = 1; i < 3; i++) {
-        const x = centerX - size + (size * 1.5 * i) / 3;
-        ctx.beginPath();
-        ctx.moveTo(x, centerY);
-        ctx.lineTo(x, centerY + size);
-        ctx.stroke();
-      }
-      for (let i = 1; i < 3; i++) {
-        const y = centerY + (size * i) / 3;
-        ctx.beginPath();
-        ctx.moveTo(centerX - size, y);
-        ctx.lineTo(centerX - size + size * 1.5, y);
-        ctx.stroke();
-      }
-      ctx.globalAlpha = 1;
-      ctx.fillStyle = "#374151";
-      ctx.font = "bold 14px 'Segoe UI', sans-serif";
-      ctx.textAlign = "center";
-      ctx.fillText(fileTypeLabel, centerX, centerY + size + 25);
-      const fileSizeMB = (file.size / 1024 / 1024).toFixed(1);
-      ctx.fillStyle = "#6b7280";
-      ctx.font = "10px 'Segoe UI', sans-serif";
-      ctx.fillText(`${fileSizeMB} MB`, centerX, centerY + size + 40);
-      ctx.fillStyle = primaryColor;
-      ctx.font = "bold 12px 'Segoe UI', sans-serif";
-      ctx.textAlign = "left";
-      ctx.fillText("3D", 10, 20);
-      resolve(canvas.toDataURL("image/png"));
-    } catch {
-      resolve(
-        "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==",
-      );
-    }
-  });
+import * as THREE from 'three';
+import { STLLoader } from 'three/examples/jsm/loaders/STLLoader.js';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+
+function placeholderFromExtension(ext: string, fileSizeMB: string): string {
+  const canvas = document.createElement('canvas');
+  const ctx = canvas.getContext('2d');
+  canvas.width = 200;
+  canvas.height = 200;
+  if (!ctx) return 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
+  ctx.fillStyle = '#f5f5f5';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = '#444444';
+  ctx.font = "bold 20px 'Segoe UI', sans-serif";
+  ctx.textAlign = 'center';
+  ctx.fillText((ext || '').toUpperCase(), canvas.width / 2, canvas.height / 2);
+  ctx.fillStyle = '#666666';
+  ctx.font = "12px 'Segoe UI', sans-serif";
+  ctx.fillText(`${fileSizeMB} MB`, canvas.width / 2, canvas.height / 2 + 24);
+  return canvas.toDataURL('image/png');
+}
+
+export async function generateThumbnail(
+  file: File,
+  previewUrl?: string | null,
+  fileType?: string | null
+): Promise<string> {
+  const ext = (file.name.split('.').pop() || '').toLowerCase();
+  const sizeMB = (file.size / 1024 / 1024).toFixed(1);
+
+  // If we don't have a preview URL or unsupported type, return placeholder
+  const supported = (fileType || ext) && ['stl', 'gltf', 'glb'].includes((fileType || ext) as string);
+  if (!previewUrl || !supported) {
+    return placeholderFromExtension(ext, sizeMB);
+  }
+
+  try {
+    // Prepare renderer and scene
+    const width = 600;
+    const height = 600;
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 1000);
+    const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, alpha: false });
+    renderer.setSize(width, height);
+    renderer.setPixelRatio(1);
+    renderer.setClearColor('#f5f5f5', 1); // background
+
+    // Lights
+    const ambient = new THREE.AmbientLight(0xffffff, 0.8);
+    scene.add(ambient);
+    const dir1 = new THREE.DirectionalLight(0xffffff, 0.8);
+    dir1.position.set(1, 1, 1);
+    scene.add(dir1);
+    const dir2 = new THREE.DirectionalLight(0xffffff, 0.4);
+    dir2.position.set(-1, -0.5, -1);
+    scene.add(dir2);
+
+    const group = new THREE.Group();
+    scene.add(group);
+
+    const partColor = new THREE.Color('#444444');
+
+    const loadSTL = async () => {
+      const loader = new STLLoader();
+      const geometry: THREE.BufferGeometry = await new Promise((resolve, reject) => loader.load(previewUrl, resolve, undefined, reject));
+      const material = new THREE.MeshStandardMaterial({ color: partColor, metalness: 0.1, roughness: 0.8 });
+      const mesh = new THREE.Mesh(geometry, material);
+      group.add(mesh);
+      geometry.computeBoundingBox();
+      return mesh as THREE.Object3D;
+    };
+
+    const loadGLTF = async () => {
+      const loader = new GLTFLoader();
+      const gltf: any = await new Promise((resolve, reject) => loader.load(previewUrl, resolve, undefined, reject));
+      const root: THREE.Object3D = gltf.scene || gltf.scenes?.[0];
+      root.traverse((obj: any) => {
+        if (obj.isMesh) {
+          if (obj.material) {
+            obj.material = new THREE.MeshStandardMaterial({ color: partColor, metalness: 0.1, roughness: 0.8 });
+          }
+          obj.castShadow = false;
+          obj.receiveShadow = false;
+        }
+      });
+      group.add(root);
+      return root;
+    };
+
+    const type = (fileType || ext) as string;
+    const obj = type === 'stl' ? await loadSTL() : await loadGLTF();
+
+    // Fit camera
+    const box = new THREE.Box3().setFromObject(group);
+    const size = box.getSize(new THREE.Vector3());
+    const center = box.getCenter(new THREE.Vector3());
+    group.position.sub(center); // center model at origin
+
+    const maxDim = Math.max(size.x, size.y, size.z);
+    const fov = camera.fov * (Math.PI / 180);
+    let cameraZ = (maxDim / 2) / Math.tan(fov / 2);
+    cameraZ *= 1.6; // padding factor
+    camera.position.set(cameraZ, cameraZ, cameraZ);
+    camera.lookAt(new THREE.Vector3(0, 0, 0));
+
+    // slight tilt for better view
+    const controlsTarget = new THREE.Vector3(0, 0, 0);
+    camera.up.set(0, 1, 0);
+
+    // wait a bit to ensure everything settles, then render
+    await new Promise((r) => setTimeout(r, 200));
+    renderer.render(scene, camera);
+
+    const dataUrl = renderer.domElement.toDataURL('image/png');
+
+    // Cleanup
+    try { renderer.dispose(); } catch {}
+    try { (obj as any).traverse?.((o: any) => o.geometry?.dispose?.() || o.material?.dispose?.()); } catch {}
+
+    return dataUrl;
+  } catch (e) {
+    return placeholderFromExtension(ext, sizeMB);
+  }
 }
