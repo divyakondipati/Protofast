@@ -175,7 +175,7 @@ const QuotationGenerator: React.FC<QuotationGeneratorProps> = ({
         </DialogHeader>
         <div
           className="border rounded-lg bg-white"
-          style={{ width: "210mm", minHeight: "297mm", padding: "20mm 18mm", margin: "0 auto" }}
+          style={{ width: "210mm", minHeight: "297mm", padding: "15mm 10mm", margin: "0 auto" }}
         >
           <div className="text-center border-b-2 border-blue-600" style={{ paddingBottom: 12, marginBottom: 16 }}>
             <h1 className="font-bold text-blue-600 mb-2" style={{ fontSize: "20pt" }}>
