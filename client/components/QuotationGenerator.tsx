@@ -120,14 +120,27 @@ const QuotationGenerator: React.FC<QuotationGeneratorProps> = ({ quotationData }
         quotationData.files,
         quotationData.charges
       );
-      const emailContent = `Email Details:\nTo: ${quotationData.clientInfo.name}\nSubject: Quotation ${actualQuotationNumber} - 3D Printing Services\n\nDear ${quotationData.clientInfo.name},\n\nThank you for your interest in our 3D printing services. Please find your quotation details below:\n\nQuotation Number: ${actualQuotationNumber}\nDate: ${formatDate(now)}\nTime: ${formatTime(now)}\n\nItems Summary:\n${quotationData.files.map(file => `- ${file.file.name} (Qty: ${file.quantity}) - ₹${file.estimatedCost.toLocaleString('en-IN')}`).join('\n')}\n\nGrand Total: ₹${quotationData.taxDetails.grandTotal.toLocaleString('en-IN')}\n\nPlease contact us if you have any questions.\n\nBest regards,\nProtoforgelabs Private Limited`;
-      if (confirm(`Email content prepared. Would you like to copy the email content to clipboard?\n\n${emailContent.substring(0, 200)}...`)) {
-        await navigator.clipboard.writeText(emailContent);
-        alert('Email content copied to clipboard! You can now paste it into your email client.');
-      }
+
+      const subject = `Quotation ${actualQuotationNumber} - 3D Printing Services`;
+      const body = `Dear ${quotationData.clientInfo.name},\n\nThank you for your interest in our 3D printing services. Please find your quotation details below:\n\nQuotation Number: ${actualQuotationNumber}\nDate: ${formatDate(now)}\nTime: ${formatTime(now)}\n\nItems Summary:\n${quotationData.files.map(file => `- ${file.file.name} (Qty: ${file.quantity}) - ₹${file.estimatedCost.toLocaleString('en-IN')}`).join('\n')}\n\nGrand Total: ₹${quotationData.taxDetails.grandTotal.toLocaleString('en-IN')}\n\nPlease contact us if you have any questions.\n\nBest regards,\nProtoforgelabs Private Limited`;
+
+      const mailto = `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+      window.location.href = mailto;
     } catch (error) {
+      try {
+        const emailContentFallback = `Subject: Quotation - 3D Printing Services\n\n` +
+          `Body:\n`;
+        const blob = new Blob([emailContentFallback], { type: 'text/plain;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'quotation-email.txt';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      } catch (_) {}
       console.error('Error sending email:', error);
-      alert('Error preparing email. Please try again.');
     }
   };
 
