@@ -174,26 +174,26 @@ const QuotationGenerator: React.FC<QuotationGeneratorProps> = ({
           <DialogTitle>Quotation Preview - {quotationNumber}</DialogTitle>
         </DialogHeader>
         <div
-          className="border rounded-lg p-6 bg-white"
-          style={{ minHeight: "600px" }}
+          className="border rounded-lg bg-white"
+          style={{ width: "210mm", minHeight: "297mm", padding: "20mm 18mm", margin: "0 auto" }}
         >
-          <div className="text-center border-b-2 border-blue-600 pb-4 mb-6">
-            <h1 className="text-2xl font-bold text-blue-600 mb-2">
+          <div className="text-center border-b-2 border-blue-600" style={{ paddingBottom: 12, marginBottom: 16 }}>
+            <h1 className="font-bold text-blue-600 mb-2" style={{ fontSize: "20pt" }}>
               PROTOFORGELABS PRIVATE LIMITED
             </h1>
-            <h2 className="text-xl mb-4">QUOTATION</h2>
-            <div className="text-sm">
+            <h2 className="mb-4 font-semibold" style={{ fontSize: "18pt" }}>QUOTATION</h2>
+            <div className="text-gray-700" style={{ fontSize: "10pt" }}>
               <strong>Quotation No:</strong> {quotationNumber} |
               <strong> Date:</strong> {formatDate(currentDate)} |
               <strong> Time:</strong> {formatTime(currentDate)}
             </div>
           </div>
-          <div className="grid md:grid-cols-2 gap-6 mb-6">
-            <div className="border rounded p-4">
-              <h3 className="font-semibold text-blue-600 border-b pb-2 mb-2">
+          <div className="grid md:grid-cols-2 gap-4 mb-4">
+            <div className="border rounded" style={{ padding: 12 }}>
+              <h3 className="font-semibold text-blue-600 border-b" style={{ paddingBottom: 8, marginBottom: 8, fontSize: "12pt" }}>
                 Bill To:
               </h3>
-              <div className="space-y-1">
+              <div className="space-y-1" style={{ fontSize: "10pt" }}>
                 <div className="font-semibold">
                   {quotationData.clientInfo.name}
                 </div>
@@ -202,21 +202,22 @@ const QuotationGenerator: React.FC<QuotationGeneratorProps> = ({
                 </div>
               </div>
             </div>
-            <div className="border rounded p-4">
-              <h3 className="font-semibold text-blue-600 border-b pb-2 mb-2">
+            <div className="border rounded" style={{ padding: 12 }}>
+              <h3 className="font-semibold text-blue-600 border-b" style={{ paddingBottom: 8, marginBottom: 8, fontSize: "12pt" }}>
                 Ship To:
               </h3>
-              <div className="whitespace-pre-line">
+              <div className="whitespace-pre-line" style={{ fontSize: "10pt" }}>
                 {quotationData.clientInfo.shippingAddress ||
                   quotationData.clientInfo.billingAddress}
               </div>
             </div>
           </div>
-          <div className="mb-6">
-            <table className="w-full border-collapse border border-gray-300 text-sm">
+          <div className="mb-4">
+            <table className="w-full border-collapse border border-gray-300" style={{ fontSize: "10pt" }}>
               <thead>
                 <tr className="bg-gray-100">
                   <th className="border border-gray-300 p-2">S.No</th>
+                  <th className="border border-gray-300 p-2" style={{ width: 40 }}>Preview</th>
                   <th className="border border-gray-300 p-2">Item</th>
                   <th className="border border-gray-300 p-2">Type</th>
                   <th className="border border-gray-300 p-2">Material</th>
@@ -225,16 +226,22 @@ const QuotationGenerator: React.FC<QuotationGeneratorProps> = ({
                 </tr>
               </thead>
               <tbody>
-                {quotationData.files.map((file, index) => (
+                {quotationData.files.map((file, index) => {
+                  const name = file.file.name as string;
+                  const display = name.length > 40 ? name.slice(0, 37) + "…" : name;
+                  return (
                   <tr key={file.id}>
                     <td className="border border-gray-300 p-2 text-center">
                       {index + 1}
                     </td>
-                    <td className="border border-gray-300 p-2">
-                      {file.file.name}
+                    <td className="border border-gray-300 p-2 text-center">
+                      <img src={file.thumbnail} alt="thumb" className="inline-block" style={{ width: 35, height: 35, objectFit: "contain", background: "#f5f5f5", borderRadius: 2 }} />
                     </td>
                     <td className="border border-gray-300 p-2">
-                      {file.printType.toUpperCase()}
+                      <div className="truncate" title={name}>{display}</div>
+                    </td>
+                    <td className="border border-gray-300 p-2">
+                      {String(file.printType).toUpperCase()}
                     </td>
                     <td className="border border-gray-300 p-2">
                       {file.material}
@@ -246,10 +253,10 @@ const QuotationGenerator: React.FC<QuotationGeneratorProps> = ({
                       ₹{file.estimatedCost.toLocaleString("en-IN")}
                     </td>
                   </tr>
-                ))}
+                );})}
                 <tr className="bg-gray-100 font-semibold">
                   <td
-                    colSpan={5}
+                    colSpan={6}
                     className="border border-gray-300 p-2 text-right"
                   >
                     Grand Total:
@@ -263,6 +270,25 @@ const QuotationGenerator: React.FC<QuotationGeneratorProps> = ({
                 </tr>
               </tbody>
             </table>
+          </div>
+          <div className="bg-gray-50 border rounded" style={{ padding: 12 }}>
+            <h3 className="font-semibold text-blue-600 mb-2" style={{ fontSize: "11pt" }}>Manufacturing Accuracy (Default until stated otherwise):</h3>
+            <ul className="list-disc pl-6" style={{ fontSize: "9pt" }}>
+              {Object.values(manufacturingAccuracy).map((a) => (
+                <li key={a as string}>{a}</li>
+              ))}
+            </ul>
+            <div className="mt-4">
+              <h3 className="font-semibold text-blue-600 mb-2" style={{ fontSize: "11pt" }}>Bank Transfer Details:</h3>
+              <div style={{ fontSize: "9pt" }}>
+                <div><strong>Account Name:</strong> {bankDetails.accountName}</div>
+                <div><strong>A/c No:</strong> {bankDetails.accountNumber}</div>
+                <div><strong>IFSC Code:</strong> {bankDetails.ifscCode}</div>
+                <div><strong>Swift Code:</strong> {bankDetails.swiftCode}</div>
+                <div><strong>Bank Name:</strong> {bankDetails.bankName}</div>
+                <div><strong>Branch Name:</strong> {bankDetails.branchName}</div>
+              </div>
+            </div>
           </div>
         </div>
         <div className="flex justify-center space-x-4 mt-4">
