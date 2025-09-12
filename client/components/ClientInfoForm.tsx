@@ -1,8 +1,14 @@
-import React from 'react';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
+import React from "react";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 
 interface ClientInfo {
   name: string;
@@ -33,7 +39,7 @@ export default function ClientInfoForm({
   clientInfo,
   quotationCharges,
   onClientInfoChange,
-  onChargesChange
+  onChargesChange,
 }: ClientInfoFormProps) {
   return (
     <Card id="client-info">
@@ -51,7 +57,7 @@ export default function ClientInfoForm({
               <Input
                 id="clientName"
                 value={clientInfo.name}
-                onChange={(e) => onClientInfoChange('name', e.target.value)}
+                onChange={(e) => onClientInfoChange("name", e.target.value)}
                 placeholder="Enter client name"
               />
             </div>
@@ -63,7 +69,7 @@ export default function ClientInfoForm({
                   id="clientEmail"
                   type="email"
                   value={clientInfo.email}
-                  onChange={(e) => onClientInfoChange('email', e.target.value)}
+                  onChange={(e) => onClientInfoChange("email", e.target.value)}
                   placeholder="client@example.com"
                 />
               </div>
@@ -73,7 +79,7 @@ export default function ClientInfoForm({
                   id="clientPhone"
                   type="tel"
                   value={clientInfo.phone}
-                  onChange={(e) => onClientInfoChange('phone', e.target.value)}
+                  onChange={(e) => onClientInfoChange("phone", e.target.value)}
                   placeholder="+91 9876543210"
                 />
               </div>
@@ -84,7 +90,9 @@ export default function ClientInfoForm({
               <Input
                 id="gstNumber"
                 value={clientInfo.gstNumber}
-                onChange={(e) => onClientInfoChange('gstNumber', e.target.value)}
+                onChange={(e) =>
+                  onClientInfoChange("gstNumber", e.target.value)
+                }
                 placeholder="Enter GST number (optional)"
               />
             </div>
@@ -94,7 +102,9 @@ export default function ClientInfoForm({
               <Textarea
                 id="billingAddress"
                 value={clientInfo.billingAddress}
-                onChange={(e) => onClientInfoChange('billingAddress', e.target.value)}
+                onChange={(e) =>
+                  onClientInfoChange("billingAddress", e.target.value)
+                }
                 placeholder="Enter complete billing address"
                 rows={3}
               />
@@ -108,10 +118,14 @@ export default function ClientInfoForm({
                   type="checkbox"
                   id="sameAsBilling"
                   checked={clientInfo.sameAsbilling}
-                  onChange={(e) => onClientInfoChange('sameAsbilling', e.target.checked)}
+                  onChange={(e) =>
+                    onClientInfoChange("sameAsbilling", e.target.checked)
+                  }
                   className="rounded"
                 />
-                <Label htmlFor="sameAsBilling">Shipping address same as billing</Label>
+                <Label htmlFor="sameAsBilling">
+                  Shipping address same as billing
+                </Label>
               </div>
             </div>
 
@@ -121,7 +135,9 @@ export default function ClientInfoForm({
                 <Textarea
                   id="shippingAddress"
                   value={clientInfo.shippingAddress}
-                  onChange={(e) => onClientInfoChange('shippingAddress', e.target.value)}
+                  onChange={(e) =>
+                    onClientInfoChange("shippingAddress", e.target.value)
+                  }
                   placeholder="Enter shipping address"
                   rows={3}
                 />
@@ -134,12 +150,19 @@ export default function ClientInfoForm({
 
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label htmlFor="packagingCharges">Packaging Charges (₹)</Label>
+                  <Label htmlFor="packagingCharges">
+                    Packaging Charges (₹)
+                  </Label>
                   <Input
                     id="packagingCharges"
                     type="number"
                     value={quotationCharges.packagingCharges}
-                    onChange={(e) => onChargesChange('packagingCharges', parseFloat(e.target.value) || 0)}
+                    onChange={(e) =>
+                      onChargesChange(
+                        "packagingCharges",
+                        parseFloat(e.target.value) || 0,
+                      )
+                    }
                   />
                 </div>
 
@@ -149,7 +172,12 @@ export default function ClientInfoForm({
                     id="courierCharges"
                     type="number"
                     value={quotationCharges.courierCharges}
-                    onChange={(e) => onChargesChange('courierCharges', parseFloat(e.target.value) || 0)}
+                    onChange={(e) =>
+                      onChargesChange(
+                        "courierCharges",
+                        parseFloat(e.target.value) || 0,
+                      )
+                    }
                   />
                 </div>
               </div>

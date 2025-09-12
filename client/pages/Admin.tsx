@@ -3,10 +3,33 @@ import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
-import { Trash2, Plus, Edit, Save, X, ArrowLeft, Settings, Upload, FileText, LogOut } from "lucide-react";
+import {
+  Trash2,
+  Plus,
+  Edit,
+  Save,
+  X,
+  ArrowLeft,
+  Settings,
+  Upload,
+  FileText,
+  LogOut,
+} from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/hooks/useAuth";
 
@@ -31,11 +54,26 @@ const INITIAL_MATERIALS: MaterialsByType = {
   ],
   sla: [
     { value: "abs_alike", label: "ABS Alike", density: 1.1, pricePerGram: 12 },
-    { value: "clear_transparent", label: "Clear Transparent", density: 1.05, pricePerGram: 12 },
-    { value: "black_8k_brittle", label: "Black 8K Brittle", density: 1.15, pricePerGram: 12 },
+    {
+      value: "clear_transparent",
+      label: "Clear Transparent",
+      density: 1.05,
+      pricePerGram: 12,
+    },
+    {
+      value: "black_8k_brittle",
+      label: "Black 8K Brittle",
+      density: 1.15,
+      pricePerGram: 12,
+    },
   ],
   metal: [
-    { value: "stainless_steel", label: "Stainless Steel", density: 7.9, pricePerGram: 180 },
+    {
+      value: "stainless_steel",
+      label: "Stainless Steel",
+      density: 7.9,
+      pricePerGram: 180,
+    },
     { value: "aluminum", label: "Aluminum", density: 2.7, pricePerGram: 120 },
     { value: "titanium", label: "Titanium", density: 4.5, pricePerGram: 850 },
   ],
@@ -68,7 +106,8 @@ interface VolumeDiscountSlab {
 
 export default function Admin() {
   const { user, isAuthenticated, signOut } = useAuth();
-  const [materials, setMaterials] = useState<MaterialsByType>(INITIAL_MATERIALS);
+  const [materials, setMaterials] =
+    useState<MaterialsByType>(INITIAL_MATERIALS);
   const [editingMaterial, setEditingMaterial] = useState<{
     printType: string;
     index: number;
@@ -82,35 +121,42 @@ export default function Admin() {
     pricePerGram: "",
     printType: "fdm",
   });
-  const [errors, setErrors] = useState<{[key: string]: string}>({});
+  const [errors, setErrors] = useState<{ [key: string]: string }>({});
   const [isLoading, setIsLoading] = useState(false);
 
   // Minimum price settings
-  const [minimumPriceSettings, setMinimumPriceSettings] = useState<MinimumPriceSettings>(() => {
-    const saved = localStorage.getItem('minimumPriceSettings');
-    return saved ? JSON.parse(saved) : { enabled: true, amount: 200 };
-  });
+  const [minimumPriceSettings, setMinimumPriceSettings] =
+    useState<MinimumPriceSettings>(() => {
+      const saved = localStorage.getItem("minimumPriceSettings");
+      return saved ? JSON.parse(saved) : { enabled: true, amount: 200 };
+    });
 
   // Discount settings
-  const [discountSettings, setDiscountSettings] = useState<DiscountSettings>(() => {
-    const saved = localStorage.getItem('discountSettings');
-    return saved ? JSON.parse(saved) : { enabled: false, percentage: 0 };
-  });
+  const [discountSettings, setDiscountSettings] = useState<DiscountSettings>(
+    () => {
+      const saved = localStorage.getItem("discountSettings");
+      return saved ? JSON.parse(saved) : { enabled: false, percentage: 0 };
+    },
+  );
 
   // Volume discount slabs
-  const [volumeDiscountSlabs, setVolumeDiscountSlabs] = useState<VolumeDiscountSlab[]>(() => {
-    const saved = localStorage.getItem('volumeDiscountSlabs');
-    return saved ? JSON.parse(saved) : [
-      { id: '1', minVolume: 2000, discount: 5, label: 'Large Order' },
-      { id: '2', minVolume: 4000, discount: 10, label: 'Bulk Order' },
-      { id: '3', minVolume: 8000, discount: 15, label: 'Enterprise Order' }
-    ];
+  const [volumeDiscountSlabs, setVolumeDiscountSlabs] = useState<
+    VolumeDiscountSlab[]
+  >(() => {
+    const saved = localStorage.getItem("volumeDiscountSlabs");
+    return saved
+      ? JSON.parse(saved)
+      : [
+          { id: "1", minVolume: 2000, discount: 5, label: "Large Order" },
+          { id: "2", minVolume: 4000, discount: 10, label: "Bulk Order" },
+          { id: "3", minVolume: 8000, discount: 15, label: "Enterprise Order" },
+        ];
   });
 
-  const [newSlab, setNewSlab] = useState<Omit<VolumeDiscountSlab, 'id'>>({
+  const [newSlab, setNewSlab] = useState<Omit<VolumeDiscountSlab, "id">>({
     minVolume: 0,
     discount: 0,
-    label: ''
+    label: "",
   });
 
   // Check if user is admin (for demo, any authenticated user is admin)
@@ -143,21 +189,29 @@ export default function Admin() {
   }
 
   const validateMaterial = (material: NewMaterial): boolean => {
-    const newErrors: {[key: string]: string} = {};
-    
+    const newErrors: { [key: string]: string } = {};
+
     if (!material.value.trim()) newErrors.value = "Material ID is required";
     if (!material.label.trim()) newErrors.label = "Material name is required";
-    if (!material.density || isNaN(parseFloat(material.density)) || parseFloat(material.density) <= 0) {
+    if (
+      !material.density ||
+      isNaN(parseFloat(material.density)) ||
+      parseFloat(material.density) <= 0
+    ) {
       newErrors.density = "Valid density is required";
     }
-    if (!material.pricePerGram || isNaN(parseFloat(material.pricePerGram)) || parseFloat(material.pricePerGram) <= 0) {
+    if (
+      !material.pricePerGram ||
+      isNaN(parseFloat(material.pricePerGram)) ||
+      parseFloat(material.pricePerGram) <= 0
+    ) {
       newErrors.pricePerGram = "Valid price is required";
     }
 
     // Check for duplicate material IDs
-    const existingMaterial = materials[material.printType as keyof MaterialsByType]?.find(
-      m => m.value === material.value
-    );
+    const existingMaterial = materials[
+      material.printType as keyof MaterialsByType
+    ]?.find((m) => m.value === material.value);
     if (existingMaterial) {
       newErrors.value = "Material ID already exists";
     }
@@ -176,9 +230,12 @@ export default function Admin() {
       pricePerGram: parseFloat(newMaterial.pricePerGram),
     };
 
-    setMaterials(prev => ({
+    setMaterials((prev) => ({
       ...prev,
-      [newMaterial.printType]: [...prev[newMaterial.printType as keyof MaterialsByType], materialToAdd]
+      [newMaterial.printType]: [
+        ...prev[newMaterial.printType as keyof MaterialsByType],
+        materialToAdd,
+      ],
     }));
 
     setNewMaterial({
@@ -194,14 +251,20 @@ export default function Admin() {
 
   const handleDeleteMaterial = (printType: string, index: number) => {
     if (confirm("Are you sure you want to delete this material?")) {
-      setMaterials(prev => ({
+      setMaterials((prev) => ({
         ...prev,
-        [printType]: prev[printType as keyof MaterialsByType].filter((_, i) => i !== index)
+        [printType]: prev[printType as keyof MaterialsByType].filter(
+          (_, i) => i !== index,
+        ),
       }));
     }
   };
 
-  const handleEditMaterial = (printType: string, index: number, material: Material) => {
+  const handleEditMaterial = (
+    printType: string,
+    index: number,
+    material: Material,
+  ) => {
     setEditingMaterial({ printType, index, material: { ...material } });
   };
 
@@ -209,17 +272,17 @@ export default function Admin() {
     if (!editingMaterial) return;
 
     const { printType, index, material } = editingMaterial;
-    
+
     if (material.density <= 0 || material.pricePerGram <= 0) {
       alert("Density and price must be greater than 0");
       return;
     }
 
-    setMaterials(prev => ({
+    setMaterials((prev) => ({
       ...prev,
-      [printType]: prev[printType as keyof MaterialsByType].map((m, i) => 
-        i === index ? material : m
-      )
+      [printType]: prev[printType as keyof MaterialsByType].map((m, i) =>
+        i === index ? material : m,
+      ),
     }));
 
     setEditingMaterial(null);
@@ -231,39 +294,45 @@ export default function Admin() {
 
   const handleMinimumPriceUpdate = (settings: MinimumPriceSettings) => {
     setMinimumPriceSettings(settings);
-    localStorage.setItem('minimumPriceSettings', JSON.stringify(settings));
+    localStorage.setItem("minimumPriceSettings", JSON.stringify(settings));
   };
 
   const handleDiscountUpdate = (settings: DiscountSettings) => {
     setDiscountSettings(settings);
-    localStorage.setItem('discountSettings', JSON.stringify(settings));
+    localStorage.setItem("discountSettings", JSON.stringify(settings));
   };
 
   const handleVolumeSlabsUpdate = (slabs: VolumeDiscountSlab[]) => {
     setVolumeDiscountSlabs(slabs);
-    localStorage.setItem('volumeDiscountSlabs', JSON.stringify(slabs));
+    localStorage.setItem("volumeDiscountSlabs", JSON.stringify(slabs));
   };
 
   const addVolumeSlab = () => {
     if (newSlab.minVolume > 0 && newSlab.discount > 0 && newSlab.label.trim()) {
       const newSlabWithId = {
         ...newSlab,
-        id: Date.now().toString()
+        id: Date.now().toString(),
       };
-      const updatedSlabs = [...volumeDiscountSlabs, newSlabWithId].sort((a, b) => a.minVolume - b.minVolume);
+      const updatedSlabs = [...volumeDiscountSlabs, newSlabWithId].sort(
+        (a, b) => a.minVolume - b.minVolume,
+      );
       handleVolumeSlabsUpdate(updatedSlabs);
-      setNewSlab({ minVolume: 0, discount: 0, label: '' });
+      setNewSlab({ minVolume: 0, discount: 0, label: "" });
     }
   };
 
   const removeVolumeSlab = (id: string) => {
-    const updatedSlabs = volumeDiscountSlabs.filter(slab => slab.id !== id);
+    const updatedSlabs = volumeDiscountSlabs.filter((slab) => slab.id !== id);
     handleVolumeSlabsUpdate(updatedSlabs);
   };
 
-  const updateVolumeSlab = (id: string, field: keyof Omit<VolumeDiscountSlab, 'id'>, value: any) => {
-    const updatedSlabs = volumeDiscountSlabs.map(slab =>
-      slab.id === id ? { ...slab, [field]: value } : slab
+  const updateVolumeSlab = (
+    id: string,
+    field: keyof Omit<VolumeDiscountSlab, "id">,
+    value: any,
+  ) => {
+    const updatedSlabs = volumeDiscountSlabs.map((slab) =>
+      slab.id === id ? { ...slab, [field]: value } : slab,
     );
     handleVolumeSlabsUpdate(updatedSlabs);
   };
@@ -279,14 +348,19 @@ export default function Admin() {
                 <div className="w-8 h-8 bg-[#2563eb] rounded-lg flex items-center justify-center">
                   <span className="text-white font-bold text-sm">3D</span>
                 </div>
-                <span className="text-xl font-bold text-gray-900">PrintQuote</span>
+                <span className="text-xl font-bold text-gray-900">
+                  PrintQuote
+                </span>
               </Link>
-              <Badge variant="secondary" className="bg-orange-100 text-orange-800">
+              <Badge
+                variant="secondary"
+                className="bg-orange-100 text-orange-800"
+              >
                 <Settings className="w-3 h-3 mr-1" />
                 Admin Panel
               </Badge>
             </div>
-            
+
             <div className="flex items-center space-x-4">
               <span className="text-sm text-gray-600">
                 Welcome, <span className="font-medium">{user?.fullName}</span>
@@ -319,9 +393,12 @@ export default function Admin() {
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">Material & Pricing Management</h1>
+          <h1 className="text-3xl font-bold text-gray-900 mb-2">
+            Material & Pricing Management
+          </h1>
           <p className="text-gray-600">
-            Manage 3D printing materials, densities, and pricing for your quotation system.
+            Manage 3D printing materials, densities, and pricing for your
+            quotation system.
           </p>
         </div>
 
@@ -332,21 +409,30 @@ export default function Admin() {
               <CardHeader>
                 <div className="flex justify-between items-center">
                   <div>
-                    <CardTitle className="capitalize">{printType} Materials</CardTitle>
+                    <CardTitle className="capitalize">
+                      {printType} Materials
+                    </CardTitle>
                     <CardDescription>
-                      Manage {printType.toUpperCase()} printing materials and pricing
+                      Manage {printType.toUpperCase()} printing materials and
+                      pricing
                     </CardDescription>
                   </div>
                   <Dialog open={showAddDialog} onOpenChange={setShowAddDialog}>
                     <DialogTrigger asChild>
-                      <Button onClick={() => setNewMaterial(prev => ({ ...prev, printType }))}>
+                      <Button
+                        onClick={() =>
+                          setNewMaterial((prev) => ({ ...prev, printType }))
+                        }
+                      >
                         <Plus className="w-4 h-4 mr-2" />
                         Add Material
                       </Button>
                     </DialogTrigger>
                     <DialogContent>
                       <DialogHeader>
-                        <DialogTitle>Add New {printType.toUpperCase()} Material</DialogTitle>
+                        <DialogTitle>
+                          Add New {printType.toUpperCase()} Material
+                        </DialogTitle>
                       </DialogHeader>
                       <div className="space-y-4">
                         <div className="space-y-2">
@@ -354,25 +440,43 @@ export default function Admin() {
                           <Input
                             id="materialId"
                             value={newMaterial.value}
-                            onChange={(e) => setNewMaterial(prev => ({ ...prev, value: e.target.value }))}
+                            onChange={(e) =>
+                              setNewMaterial((prev) => ({
+                                ...prev,
+                                value: e.target.value,
+                              }))
+                            }
                             placeholder="e.g., pla_plus"
                             className={cn(errors.value && "border-red-500")}
                           />
-                          {errors.value && <p className="text-red-500 text-sm">{errors.value}</p>}
+                          {errors.value && (
+                            <p className="text-red-500 text-sm">
+                              {errors.value}
+                            </p>
+                          )}
                         </div>
-                        
+
                         <div className="space-y-2">
                           <Label htmlFor="materialName">Material Name</Label>
                           <Input
                             id="materialName"
                             value={newMaterial.label}
-                            onChange={(e) => setNewMaterial(prev => ({ ...prev, label: e.target.value }))}
+                            onChange={(e) =>
+                              setNewMaterial((prev) => ({
+                                ...prev,
+                                label: e.target.value,
+                              }))
+                            }
                             placeholder="e.g., PLA Plus"
                             className={cn(errors.label && "border-red-500")}
                           />
-                          {errors.label && <p className="text-red-500 text-sm">{errors.label}</p>}
+                          {errors.label && (
+                            <p className="text-red-500 text-sm">
+                              {errors.label}
+                            </p>
+                          )}
                         </div>
-                        
+
                         <div className="space-y-2">
                           <Label htmlFor="density">Density (g/cm³)</Label>
                           <Input
@@ -380,13 +484,22 @@ export default function Admin() {
                             type="number"
                             step="0.01"
                             value={newMaterial.density}
-                            onChange={(e) => setNewMaterial(prev => ({ ...prev, density: e.target.value }))}
+                            onChange={(e) =>
+                              setNewMaterial((prev) => ({
+                                ...prev,
+                                density: e.target.value,
+                              }))
+                            }
                             placeholder="e.g., 1.24"
                             className={cn(errors.density && "border-red-500")}
                           />
-                          {errors.density && <p className="text-red-500 text-sm">{errors.density}</p>}
+                          {errors.density && (
+                            <p className="text-red-500 text-sm">
+                              {errors.density}
+                            </p>
+                          )}
                         </div>
-                        
+
                         <div className="space-y-2">
                           <Label htmlFor="price">Price per Gram (₹)</Label>
                           <Input
@@ -394,18 +507,36 @@ export default function Admin() {
                             type="number"
                             step="0.01"
                             value={newMaterial.pricePerGram}
-                            onChange={(e) => setNewMaterial(prev => ({ ...prev, pricePerGram: e.target.value }))}
+                            onChange={(e) =>
+                              setNewMaterial((prev) => ({
+                                ...prev,
+                                pricePerGram: e.target.value,
+                              }))
+                            }
                             placeholder="e.g., 12"
-                            className={cn(errors.pricePerGram && "border-red-500")}
+                            className={cn(
+                              errors.pricePerGram && "border-red-500",
+                            )}
                           />
-                          {errors.pricePerGram && <p className="text-red-500 text-sm">{errors.pricePerGram}</p>}
+                          {errors.pricePerGram && (
+                            <p className="text-red-500 text-sm">
+                              {errors.pricePerGram}
+                            </p>
+                          )}
                         </div>
-                        
+
                         <div className="flex space-x-2 pt-4">
-                          <Button onClick={handleAddMaterial} className="flex-1">
+                          <Button
+                            onClick={handleAddMaterial}
+                            className="flex-1"
+                          >
                             Add Material
                           </Button>
-                          <Button variant="outline" onClick={() => setShowAddDialog(false)} className="flex-1">
+                          <Button
+                            variant="outline"
+                            onClick={() => setShowAddDialog(false)}
+                            className="flex-1"
+                          >
                             Cancel
                           </Button>
                         </div>
@@ -419,31 +550,57 @@ export default function Admin() {
                   <table className="w-full">
                     <thead>
                       <tr className="border-b border-gray-200">
-                        <th className="text-left py-3 px-2 font-medium text-gray-700">Material</th>
-                        <th className="text-left py-3 px-2 font-medium text-gray-700">Density (g/cm³)</th>
-                        <th className="text-left py-3 px-2 font-medium text-gray-700">Price (₹/g)</th>
-                        <th className="text-left py-3 px-2 font-medium text-gray-700">Actions</th>
+                        <th className="text-left py-3 px-2 font-medium text-gray-700">
+                          Material
+                        </th>
+                        <th className="text-left py-3 px-2 font-medium text-gray-700">
+                          Density (g/cm³)
+                        </th>
+                        <th className="text-left py-3 px-2 font-medium text-gray-700">
+                          Price (₹/g)
+                        </th>
+                        <th className="text-left py-3 px-2 font-medium text-gray-700">
+                          Actions
+                        </th>
                       </tr>
                     </thead>
                     <tbody>
                       {materialList.map((material, index) => (
-                        <tr key={material.value} className="border-b border-gray-100">
+                        <tr
+                          key={material.value}
+                          className="border-b border-gray-100"
+                        >
                           <td className="py-4 px-2">
                             <div>
-                              <div className="font-medium text-gray-900">{material.label}</div>
-                              <div className="text-sm text-gray-500">{material.value}</div>
+                              <div className="font-medium text-gray-900">
+                                {material.label}
+                              </div>
+                              <div className="text-sm text-gray-500">
+                                {material.value}
+                              </div>
                             </div>
                           </td>
                           <td className="py-4 px-2">
-                            {editingMaterial?.printType === printType && editingMaterial?.index === index ? (
+                            {editingMaterial?.printType === printType &&
+                            editingMaterial?.index === index ? (
                               <Input
                                 type="number"
                                 step="0.01"
                                 value={editingMaterial.material.density}
-                                onChange={(e) => setEditingMaterial(prev => prev ? {
-                                  ...prev,
-                                  material: { ...prev.material, density: parseFloat(e.target.value) || 0 }
-                                } : null)}
+                                onChange={(e) =>
+                                  setEditingMaterial((prev) =>
+                                    prev
+                                      ? {
+                                          ...prev,
+                                          material: {
+                                            ...prev.material,
+                                            density:
+                                              parseFloat(e.target.value) || 0,
+                                          },
+                                        }
+                                      : null,
+                                  )
+                                }
                                 className="w-24"
                               />
                             ) : (
@@ -451,15 +608,26 @@ export default function Admin() {
                             )}
                           </td>
                           <td className="py-4 px-2">
-                            {editingMaterial?.printType === printType && editingMaterial?.index === index ? (
+                            {editingMaterial?.printType === printType &&
+                            editingMaterial?.index === index ? (
                               <Input
                                 type="number"
                                 step="0.01"
                                 value={editingMaterial.material.pricePerGram}
-                                onChange={(e) => setEditingMaterial(prev => prev ? {
-                                  ...prev,
-                                  material: { ...prev.material, pricePerGram: parseFloat(e.target.value) || 0 }
-                                } : null)}
+                                onChange={(e) =>
+                                  setEditingMaterial((prev) =>
+                                    prev
+                                      ? {
+                                          ...prev,
+                                          material: {
+                                            ...prev.material,
+                                            pricePerGram:
+                                              parseFloat(e.target.value) || 0,
+                                          },
+                                        }
+                                      : null,
+                                  )
+                                }
                                 className="w-24"
                               />
                             ) : (
@@ -468,28 +636,41 @@ export default function Admin() {
                           </td>
                           <td className="py-4 px-2">
                             <div className="flex space-x-2">
-                              {editingMaterial?.printType === printType && editingMaterial?.index === index ? (
+                              {editingMaterial?.printType === printType &&
+                              editingMaterial?.index === index ? (
                                 <>
                                   <Button size="sm" onClick={handleSaveEdit}>
                                     <Save className="w-4 h-4" />
                                   </Button>
-                                  <Button size="sm" variant="outline" onClick={handleCancelEdit}>
+                                  <Button
+                                    size="sm"
+                                    variant="outline"
+                                    onClick={handleCancelEdit}
+                                  >
                                     <X className="w-4 h-4" />
                                   </Button>
                                 </>
                               ) : (
                                 <>
-                                  <Button 
-                                    size="sm" 
+                                  <Button
+                                    size="sm"
                                     variant="outline"
-                                    onClick={() => handleEditMaterial(printType, index, material)}
+                                    onClick={() =>
+                                      handleEditMaterial(
+                                        printType,
+                                        index,
+                                        material,
+                                      )
+                                    }
                                   >
                                     <Edit className="w-4 h-4" />
                                   </Button>
-                                  <Button 
-                                    size="sm" 
+                                  <Button
+                                    size="sm"
                                     variant="outline"
-                                    onClick={() => handleDeleteMaterial(printType, index)}
+                                    onClick={() =>
+                                      handleDeleteMaterial(printType, index)
+                                    }
                                     className="text-red-600 hover:text-red-700 hover:bg-red-50"
                                   >
                                     <Trash2 className="w-4 h-4" />
@@ -513,14 +694,17 @@ export default function Admin() {
           <CardHeader>
             <CardTitle>Pricing Configuration</CardTitle>
             <CardDescription>
-              Configure pricing rules, minimum charges, and cost calculation settings
+              Configure pricing rules, minimum charges, and cost calculation
+              settings
             </CardDescription>
           </CardHeader>
           <CardContent>
             <div className="grid lg:grid-cols-3 gap-6">
               {/* Minimum Price Settings */}
               <div className="space-y-4">
-                <h4 className="font-medium text-gray-900">Minimum Price Control</h4>
+                <h4 className="font-medium text-gray-900">
+                  Minimum Price Control
+                </h4>
 
                 <div className="space-y-4 p-4 border rounded-lg">
                   <div className="flex items-center justify-between">
@@ -529,17 +713,26 @@ export default function Admin() {
                         type="checkbox"
                         id="minimumPriceEnabled"
                         checked={minimumPriceSettings.enabled}
-                        onChange={(e) => handleMinimumPriceUpdate({
-                          ...minimumPriceSettings,
-                          enabled: e.target.checked
-                        })}
+                        onChange={(e) =>
+                          handleMinimumPriceUpdate({
+                            ...minimumPriceSettings,
+                            enabled: e.target.checked,
+                          })
+                        }
                         className="rounded"
                       />
-                      <Label htmlFor="minimumPriceEnabled" className="font-medium">
+                      <Label
+                        htmlFor="minimumPriceEnabled"
+                        className="font-medium"
+                      >
                         Enable minimum price per part
                       </Label>
                     </div>
-                    <Badge variant={minimumPriceSettings.enabled ? "default" : "secondary"}>
+                    <Badge
+                      variant={
+                        minimumPriceSettings.enabled ? "default" : "secondary"
+                      }
+                    >
                       {minimumPriceSettings.enabled ? "ON" : "OFF"}
                     </Badge>
                   </div>
@@ -550,20 +743,31 @@ export default function Admin() {
                       id="minimumAmount"
                       type="number"
                       value={minimumPriceSettings.amount}
-                      onChange={(e) => handleMinimumPriceUpdate({
-                        ...minimumPriceSettings,
-                        amount: parseFloat(e.target.value) || 0
-                      })}
+                      onChange={(e) =>
+                        handleMinimumPriceUpdate({
+                          ...minimumPriceSettings,
+                          amount: parseFloat(e.target.value) || 0,
+                        })
+                      }
                       disabled={!minimumPriceSettings.enabled}
-                      className={cn(!minimumPriceSettings.enabled && "opacity-50")}
+                      className={cn(
+                        !minimumPriceSettings.enabled && "opacity-50",
+                      )}
                     />
                   </div>
 
                   <div className="text-xs text-gray-500">
                     {minimumPriceSettings.enabled ? (
-                      <>When enabled, if calculated cost is less than ₹{minimumPriceSettings.amount}, the minimum amount will be charged.</>
+                      <>
+                        When enabled, if calculated cost is less than ₹
+                        {minimumPriceSettings.amount}, the minimum amount will
+                        be charged.
+                      </>
                     ) : (
-                      <>When disabled, cost is calculated exactly based on part weight.</>
+                      <>
+                        When disabled, cost is calculated exactly based on part
+                        weight.
+                      </>
                     )}
                   </div>
                 </div>
@@ -594,10 +798,14 @@ export default function Admin() {
                 <div className="space-y-3">
                   <div className="flex justify-between items-center">
                     <span className="text-gray-600">Formula:</span>
-                    <span className="font-medium text-sm">Weight × Price/g × Finish × Qty</span>
+                    <span className="font-medium text-sm">
+                      Weight × Price/g × Finish × Qty
+                    </span>
                   </div>
                   <div className="space-y-1">
-                    <span className="text-gray-600 text-sm">Finish multipliers:</span>
+                    <span className="text-gray-600 text-sm">
+                      Finish multipliers:
+                    </span>
                     <div className="text-sm space-y-1">
                       <div>Standard: 1.0x</div>
                       <div>Smooth: 1.3x</div>
@@ -629,9 +837,16 @@ export default function Admin() {
                       type="checkbox"
                       id="discountEnabled"
                       checked={discountSettings.enabled}
-                      onChange={(e) => handleDiscountUpdate({ ...discountSettings, enabled: e.target.checked })}
+                      onChange={(e) =>
+                        handleDiscountUpdate({
+                          ...discountSettings,
+                          enabled: e.target.checked,
+                        })
+                      }
                     />
-                    <Label htmlFor="discountEnabled">Enable Regular Discount</Label>
+                    <Label htmlFor="discountEnabled">
+                      Enable Regular Discount
+                    </Label>
                   </div>
                   <div className="flex items-center space-x-2">
                     <Label htmlFor="discountPercentage">Discount %:</Label>
@@ -642,7 +857,12 @@ export default function Admin() {
                       max="50"
                       step="0.1"
                       value={discountSettings.percentage}
-                      onChange={(e) => handleDiscountUpdate({ ...discountSettings, percentage: parseFloat(e.target.value) || 0 })}
+                      onChange={(e) =>
+                        handleDiscountUpdate({
+                          ...discountSettings,
+                          percentage: parseFloat(e.target.value) || 0,
+                        })
+                      }
                       disabled={!discountSettings.enabled}
                       className="w-20"
                     />
@@ -652,22 +872,34 @@ export default function Admin() {
 
               {/* Volume Discount Slabs */}
               <div className="space-y-4">
-                <h4 className="font-medium text-gray-900">Volume Discount Slabs</h4>
+                <h4 className="font-medium text-gray-900">
+                  Volume Discount Slabs
+                </h4>
                 <p className="text-sm text-gray-600">
-                  Set discount percentages based on total order volume (cm³). Higher volume orders get better discounts.
+                  Set discount percentages based on total order volume (cm³).
+                  Higher volume orders get better discounts.
                 </p>
 
                 {/* Existing Slabs */}
                 <div className="space-y-3">
                   {volumeDiscountSlabs.map((slab) => (
-                    <div key={slab.id} className="flex items-center space-x-3 p-3 border rounded-lg bg-gray-50">
+                    <div
+                      key={slab.id}
+                      className="flex items-center space-x-3 p-3 border rounded-lg bg-gray-50"
+                    >
                       <div className="flex-1 grid grid-cols-3 gap-3">
                         <div>
                           <Label className="text-xs">Min Volume (cm³)</Label>
                           <Input
                             type="number"
                             value={slab.minVolume}
-                            onChange={(e) => updateVolumeSlab(slab.id, 'minVolume', parseFloat(e.target.value) || 0)}
+                            onChange={(e) =>
+                              updateVolumeSlab(
+                                slab.id,
+                                "minVolume",
+                                parseFloat(e.target.value) || 0,
+                              )
+                            }
                             className="h-8"
                           />
                         </div>
@@ -679,7 +911,13 @@ export default function Admin() {
                             max="50"
                             step="0.1"
                             value={slab.discount}
-                            onChange={(e) => updateVolumeSlab(slab.id, 'discount', parseFloat(e.target.value) || 0)}
+                            onChange={(e) =>
+                              updateVolumeSlab(
+                                slab.id,
+                                "discount",
+                                parseFloat(e.target.value) || 0,
+                              )
+                            }
                             className="h-8"
                           />
                         </div>
@@ -687,7 +925,9 @@ export default function Admin() {
                           <Label className="text-xs">Label</Label>
                           <Input
                             value={slab.label}
-                            onChange={(e) => updateVolumeSlab(slab.id, 'label', e.target.value)}
+                            onChange={(e) =>
+                              updateVolumeSlab(slab.id, "label", e.target.value)
+                            }
                             className="h-8"
                           />
                         </div>
@@ -706,15 +946,22 @@ export default function Admin() {
 
                 {/* Add New Slab */}
                 <div className="p-3 border-2 border-dashed border-gray-300 rounded-lg">
-                  <h5 className="font-medium text-sm mb-3">Add New Volume Slab</h5>
+                  <h5 className="font-medium text-sm mb-3">
+                    Add New Volume Slab
+                  </h5>
                   <div className="grid grid-cols-3 gap-3 mb-3">
                     <div>
                       <Label className="text-xs">Min Volume (cm³)</Label>
                       <Input
                         type="number"
                         placeholder="e.g., 5000"
-                        value={newSlab.minVolume || ''}
-                        onChange={(e) => setNewSlab(prev => ({ ...prev, minVolume: parseFloat(e.target.value) || 0 }))}
+                        value={newSlab.minVolume || ""}
+                        onChange={(e) =>
+                          setNewSlab((prev) => ({
+                            ...prev,
+                            minVolume: parseFloat(e.target.value) || 0,
+                          }))
+                        }
                         className="h-8"
                       />
                     </div>
@@ -726,8 +973,13 @@ export default function Admin() {
                         max="50"
                         step="0.1"
                         placeholder="e.g., 12"
-                        value={newSlab.discount || ''}
-                        onChange={(e) => setNewSlab(prev => ({ ...prev, discount: parseFloat(e.target.value) || 0 }))}
+                        value={newSlab.discount || ""}
+                        onChange={(e) =>
+                          setNewSlab((prev) => ({
+                            ...prev,
+                            discount: parseFloat(e.target.value) || 0,
+                          }))
+                        }
                         className="h-8"
                       />
                     </div>
@@ -736,14 +988,23 @@ export default function Admin() {
                       <Input
                         placeholder="e.g., Premium Order"
                         value={newSlab.label}
-                        onChange={(e) => setNewSlab(prev => ({ ...prev, label: e.target.value }))}
+                        onChange={(e) =>
+                          setNewSlab((prev) => ({
+                            ...prev,
+                            label: e.target.value,
+                          }))
+                        }
                         className="h-8"
                       />
                     </div>
                   </div>
                   <Button
                     onClick={addVolumeSlab}
-                    disabled={!newSlab.minVolume || !newSlab.discount || !newSlab.label.trim()}
+                    disabled={
+                      !newSlab.minVolume ||
+                      !newSlab.discount ||
+                      !newSlab.label.trim()
+                    }
                     size="sm"
                   >
                     <Plus className="mr-2 h-4 w-4" />
@@ -754,7 +1015,9 @@ export default function Admin() {
                 {/* Volume Slab Preview */}
                 {volumeDiscountSlabs.length > 0 && (
                   <div className="p-3 bg-blue-50 rounded-lg">
-                    <h5 className="font-medium text-sm mb-2">Current Volume Discount Structure:</h5>
+                    <h5 className="font-medium text-sm mb-2">
+                      Current Volume Discount Structure:
+                    </h5>
                     <div className="text-xs space-y-1">
                       {volumeDiscountSlabs
                         .sort((a, b) => a.minVolume - b.minVolume)

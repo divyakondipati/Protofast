@@ -1,26 +1,44 @@
-import React from 'react';
-import { Trash2, ZoomIn } from 'lucide-react';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Badge } from '@/components/ui/badge';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
-import ThreeDViewer from '@/components/ThreeDViewer';
+import React from "react";
+import { Trash2, ZoomIn } from "lucide-react";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Badge } from "@/components/ui/badge";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import ThreeDViewer from "@/components/ThreeDViewer";
 
 interface UploadedFile {
   id: string;
   file: File;
   thumbnail: string;
   previewPath?: string;
-  fileType?: 'stl' | 'gltf' | 'unsupported';
+  fileType?: "stl" | "gltf" | "unsupported";
   printType: string;
   material: string;
   finish: string;
   quantity: number;
   volume: number;
   weight: number;
-  volumeMethod: 'calculated' | 'estimated';
+  volumeMethod: "calculated" | "estimated";
   estimatedCost: number;
   isCalculatingVolume?: boolean;
 }
@@ -40,7 +58,7 @@ export default function FileTable({
   printTypes,
   finishes,
   onUpdateFile,
-  onRemoveFile
+  onRemoveFile,
 }: FileTableProps) {
   if (uploadedFiles.length === 0) return null;
 
@@ -55,15 +73,33 @@ export default function FileTable({
           <table className="w-full">
             <thead>
               <tr className="border-b border-gray-200">
-                <th className="text-left py-3 px-2 font-medium text-gray-700">#</th>
-                <th className="text-left py-3 px-2 font-medium text-gray-700">File Name</th>
-                <th className="text-left py-3 px-2 font-medium text-gray-700">Preview</th>
-                <th className="text-left py-3 px-2 font-medium text-gray-700">Print Type</th>
-                <th className="text-left py-3 px-2 font-medium text-gray-700">Material</th>
-                <th className="text-left py-3 px-2 font-medium text-gray-700">Finish</th>
-                <th className="text-left py-3 px-2 font-medium text-gray-700">Qty</th>
-                <th className="text-left py-3 px-2 font-medium text-gray-700">Cost</th>
-                <th className="text-left py-3 px-2 font-medium text-gray-700">Action</th>
+                <th className="text-left py-3 px-2 font-medium text-gray-700">
+                  #
+                </th>
+                <th className="text-left py-3 px-2 font-medium text-gray-700">
+                  File Name
+                </th>
+                <th className="text-left py-3 px-2 font-medium text-gray-700">
+                  Preview
+                </th>
+                <th className="text-left py-3 px-2 font-medium text-gray-700">
+                  Print Type
+                </th>
+                <th className="text-left py-3 px-2 font-medium text-gray-700">
+                  Material
+                </th>
+                <th className="text-left py-3 px-2 font-medium text-gray-700">
+                  Finish
+                </th>
+                <th className="text-left py-3 px-2 font-medium text-gray-700">
+                  Qty
+                </th>
+                <th className="text-left py-3 px-2 font-medium text-gray-700">
+                  Cost
+                </th>
+                <th className="text-left py-3 px-2 font-medium text-gray-700">
+                  Action
+                </th>
               </tr>
             </thead>
             <tbody>
@@ -85,7 +121,9 @@ export default function FileTable({
                         </span>
                       ) : (
                         <div>
-                          <div>{file.volume.toFixed(2)} cm³ ({file.volumeMethod})</div>
+                          <div>
+                            {file.volume.toFixed(2)} cm³ ({file.volumeMethod})
+                          </div>
                           <div>Weight: {file.weight.toFixed(2)}g</div>
                         </div>
                       )}
@@ -97,14 +135,19 @@ export default function FileTable({
                   <td className="py-4 px-2">
                     <Select
                       value={file.printType}
-                      onValueChange={(value) => onUpdateFile(file.id, "printType", value)}
+                      onValueChange={(value) =>
+                        onUpdateFile(file.id, "printType", value)
+                      }
                     >
                       <SelectTrigger className="w-20">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
                         {printTypes.map((printType) => (
-                          <SelectItem key={printType.value} value={printType.value}>
+                          <SelectItem
+                            key={printType.value}
+                            value={printType.value}
+                          >
                             {printType.label}
                           </SelectItem>
                         ))}
@@ -114,14 +157,22 @@ export default function FileTable({
                   <td className="py-4 px-2">
                     <Select
                       value={file.material}
-                      onValueChange={(value) => onUpdateFile(file.id, "material", value)}
+                      onValueChange={(value) =>
+                        onUpdateFile(file.id, "material", value)
+                      }
                     >
                       <SelectTrigger className="w-32">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
-                        {(materials[file.printType as keyof typeof materials] || []).map((material: any) => (
-                          <SelectItem key={material.value} value={material.value}>
+                        {(
+                          materials[file.printType as keyof typeof materials] ||
+                          []
+                        ).map((material: any) => (
+                          <SelectItem
+                            key={material.value}
+                            value={material.value}
+                          >
                             {material.label}
                           </SelectItem>
                         ))}
@@ -131,7 +182,9 @@ export default function FileTable({
                   <td className="py-4 px-2">
                     <Select
                       value={file.finish}
-                      onValueChange={(value) => onUpdateFile(file.id, "finish", value)}
+                      onValueChange={(value) =>
+                        onUpdateFile(file.id, "finish", value)
+                      }
                     >
                       <SelectTrigger className="w-28">
                         <SelectValue />
@@ -150,12 +203,18 @@ export default function FileTable({
                       type="number"
                       min="1"
                       value={file.quantity}
-                      onChange={(e) => onUpdateFile(file.id, "quantity", parseInt(e.target.value) || 1)}
+                      onChange={(e) =>
+                        onUpdateFile(
+                          file.id,
+                          "quantity",
+                          parseInt(e.target.value) || 1,
+                        )
+                      }
                       className="w-16"
                     />
                   </td>
                   <td className="py-4 px-2 font-medium">
-                    ₹{file.estimatedCost.toLocaleString('en-IN')}
+                    ₹{file.estimatedCost.toLocaleString("en-IN")}
                   </td>
                   <td className="py-4 px-2">
                     <Button
@@ -199,9 +258,9 @@ function FilePreview({ file }: { file: UploadedFile }) {
       <DialogTrigger asChild>
         <div className="relative cursor-pointer group">
           <div className="w-16 h-16 sm:w-20 sm:h-20 bg-gray-100 rounded-lg shadow-sm overflow-hidden border border-gray-200">
-            {file.fileType === 'stl' || file.fileType === 'gltf' ? (
+            {file.fileType === "stl" || file.fileType === "gltf" ? (
               <ThreeDViewer
-                fileUrl={file.previewPath || ''}
+                fileUrl={file.previewPath || ""}
                 fileName={file.file.name}
                 className="w-full h-full"
                 isPreview={true}
@@ -224,10 +283,10 @@ function FilePreview({ file }: { file: UploadedFile }) {
           <DialogTitle className="text-xl">{file.file.name}</DialogTitle>
         </DialogHeader>
         <div className="flex justify-center p-4">
-          {file.fileType === 'stl' || file.fileType === 'gltf' ? (
+          {file.fileType === "stl" || file.fileType === "gltf" ? (
             <div className="w-full h-[500px] bg-gray-900 rounded-lg">
               <ThreeDViewer
-                fileUrl={file.previewPath || ''}
+                fileUrl={file.previewPath || ""}
                 fileName={file.file.name}
                 className="w-full h-full rounded-lg"
               />
@@ -253,7 +312,15 @@ function FilePreview({ file }: { file: UploadedFile }) {
   );
 }
 
-function FileCard({ file, index, materials, printTypes, finishes, onUpdateFile, onRemoveFile }: {
+function FileCard({
+  file,
+  index,
+  materials,
+  printTypes,
+  finishes,
+  onUpdateFile,
+  onRemoveFile,
+}: {
   file: UploadedFile;
   index: number;
   materials: any;
@@ -282,7 +349,8 @@ function FileCard({ file, index, materials, printTypes, finishes, onUpdateFile, 
                 </span>
               ) : (
                 <span>
-                  {file.volume.toFixed(2)} cm³ • {file.weight.toFixed(2)}g ({file.volumeMethod})
+                  {file.volume.toFixed(2)} cm³ • {file.weight.toFixed(2)}g (
+                  {file.volumeMethod})
                 </span>
               )}
             </p>
@@ -306,7 +374,9 @@ function FileCard({ file, index, materials, printTypes, finishes, onUpdateFile, 
             <span className="text-sm font-medium">Print Type:</span>
             <Select
               value={file.printType}
-              onValueChange={(value) => onUpdateFile(file.id, "printType", value)}
+              onValueChange={(value) =>
+                onUpdateFile(file.id, "printType", value)
+              }
             >
               <SelectTrigger className="w-20">
                 <SelectValue />
@@ -325,13 +395,17 @@ function FileCard({ file, index, materials, printTypes, finishes, onUpdateFile, 
             <span className="text-sm font-medium">Material:</span>
             <Select
               value={file.material}
-              onValueChange={(value) => onUpdateFile(file.id, "material", value)}
+              onValueChange={(value) =>
+                onUpdateFile(file.id, "material", value)
+              }
             >
               <SelectTrigger className="w-32">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                {(materials[file.printType as keyof typeof materials] || []).map((material: any) => (
+                {(
+                  materials[file.printType as keyof typeof materials] || []
+                ).map((material: any) => (
                   <SelectItem key={material.value} value={material.value}>
                     {material.label}
                   </SelectItem>
@@ -365,7 +439,9 @@ function FileCard({ file, index, materials, printTypes, finishes, onUpdateFile, 
               type="number"
               min="1"
               value={file.quantity}
-              onChange={(e) => onUpdateFile(file.id, "quantity", parseInt(e.target.value) || 1)}
+              onChange={(e) =>
+                onUpdateFile(file.id, "quantity", parseInt(e.target.value) || 1)
+              }
               className="w-16"
             />
           </div>
@@ -374,7 +450,7 @@ function FileCard({ file, index, materials, printTypes, finishes, onUpdateFile, 
 
       <div className="text-right">
         <span className="text-lg font-bold text-[#2563eb]">
-          ₹{file.estimatedCost.toLocaleString('en-IN')}
+          ₹{file.estimatedCost.toLocaleString("en-IN")}
         </span>
       </div>
     </Card>

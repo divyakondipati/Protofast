@@ -1,7 +1,13 @@
-import React, { useCallback } from 'react';
-import { Upload } from 'lucide-react';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { cn } from '@/lib/utils';
+import React, { useCallback } from "react";
+import { Upload } from "lucide-react";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { cn } from "@/lib/utils";
 
 interface FileUploadAreaProps {
   isDragOver: boolean;
@@ -16,22 +22,31 @@ export default function FileUploadArea({
   onDragOver,
   onDragLeave,
   onDrop,
-  onClick
+  onClick,
 }: FileUploadAreaProps) {
-  const handleDragOver = useCallback((e: React.DragEvent) => {
-    e.preventDefault();
-    onDragOver(e);
-  }, [onDragOver]);
+  const handleDragOver = useCallback(
+    (e: React.DragEvent) => {
+      e.preventDefault();
+      onDragOver(e);
+    },
+    [onDragOver],
+  );
 
-  const handleDragLeave = useCallback((e: React.DragEvent) => {
-    e.preventDefault();
-    onDragLeave(e);
-  }, [onDragLeave]);
+  const handleDragLeave = useCallback(
+    (e: React.DragEvent) => {
+      e.preventDefault();
+      onDragLeave(e);
+    },
+    [onDragLeave],
+  );
 
-  const handleDrop = useCallback((e: React.DragEvent) => {
-    e.preventDefault();
-    onDrop(e);
-  }, [onDrop]);
+  const handleDrop = useCallback(
+    (e: React.DragEvent) => {
+      e.preventDefault();
+      onDrop(e);
+    },
+    [onDrop],
+  );
 
   return (
     <Card>
@@ -58,9 +73,7 @@ export default function FileUploadArea({
           <p className="text-lg font-medium text-gray-900 mb-2">
             Drop files here or click to upload
           </p>
-          <p className="text-gray-500">
-            You can upload multiple files at once
-          </p>
+          <p className="text-gray-500">You can upload multiple files at once</p>
         </div>
       </CardContent>
     </Card>
