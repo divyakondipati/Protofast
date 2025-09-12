@@ -101,52 +101,6 @@ export default function ClientQuotations() {
     }
   };
 
-  const filterQuotations = () => {
-    let filtered = [...quotations];
-
-    // Search filter
-    if (searchTerm) {
-      const lowercaseSearch = searchTerm.toLowerCase();
-      filtered = filtered.filter(quotation => 
-        quotation.quotationNumber.toLowerCase().includes(lowercaseSearch) ||
-        quotation.clientInfo.name.toLowerCase().includes(lowercaseSearch) ||
-        quotation.clientInfo.email?.toLowerCase().includes(lowercaseSearch) ||
-        quotation.clientInfo.phone?.toLowerCase().includes(lowercaseSearch) ||
-        quotation.clientInfo.billingAddress.toLowerCase().includes(lowercaseSearch)
-      );
-    }
-
-    // Status filter
-    if (statusFilter !== 'all') {
-      filtered = filtered.filter(quotation => quotation.status === statusFilter);
-    }
-
-    // Date filter
-    if (dateFilter !== 'all') {
-      const now = new Date();
-      const filterDate = new Date();
-      
-      switch (dateFilter) {
-        case 'today':
-          filterDate.setHours(0, 0, 0, 0);
-          break;
-        case 'week':
-          filterDate.setDate(now.getDate() - 7);
-          break;
-        case 'month':
-          filterDate.setMonth(now.getMonth() - 1);
-          break;
-        default:
-          filterDate.setFullYear(1970);
-      }
-      
-      filtered = filtered.filter(quotation => 
-        new Date(quotation.timestamp) >= filterDate
-      );
-    }
-
-    setFilteredQuotations(filtered);
-  };
 
   const formatDate = (timestamp: string) => {
     const date = new Date(timestamp);
