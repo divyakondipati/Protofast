@@ -1,6 +1,5 @@
 import { useState, useRef, useCallback, useEffect, useMemo } from "react";
 import { Link } from "react-router-dom";
-import { VolumeCalculationResponse } from "@shared/api";
 import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { LogOut, Settings } from "lucide-react";
@@ -10,7 +9,6 @@ import FileTable from "@/components/FileTable";
 import ClientInfoForm from "@/components/ClientInfoForm";
 import QuotationSummary from "@/components/QuotationSummary";
 import { useFileUpload } from '@/hooks/useFileUpload';
-import { useCostCalculation } from '@/hooks/useCostCalculation';
 
 interface UploadedFile {
   id: string;
@@ -51,8 +49,7 @@ import { PRINT_TYPES, MATERIALS, FINISHES } from '@/lib/printing';
 
 export default function Index() {
   const { user, isAuthenticated, signOut } = useAuth();
-  // use upload hook
-  // eslint-disable-next-line @typescript-eslint/no-var-requires
+  const { uploadedFiles, handleFileUpload, removeFile, updateFileProperty, recalculateAllCosts } = useFileUpload();
   const [isDragOver, setIsDragOver] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -74,218 +71,16 @@ export default function Index() {
     courierCharges: 100,
   });
 
-  const generateThumbnail = async (file: File): Promise<string> => {
-    return new Promise((resolve) => {
-      try {
-        const fileExtension = file.name.split('.').pop()?.toLowerCase() || '';
-        const canvas = document.createElement("canvas");
-        const ctx = canvas.getContext("2d");
-        if (!ctx) {
-          resolve('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==');
-          return;
-        }
-        canvas.width = 200;
-        canvas.height = 200;
-        const gradient = ctx.createRadialGradient(100, 100, 0, 100, 100, 100);
-        gradient.addColorStop(0, "#ffffff");
-        gradient.addColorStop(1, "#f8fafc");
-        ctx.fillStyle = gradient;
-        ctx.fillRect(0, 0, 200, 200);
-        ctx.strokeStyle = "#e2e8f0";
-        ctx.lineWidth = 1;
-        ctx.strokeRect(0, 0, 200, 200);
-        const centerX = 100;
-        const centerY = 90;
-        let primaryColor = "#2563eb";
-        let secondaryColor = "#1d4ed8";
-        let shadowColor = "#94a3b8";
-        let fileTypeLabel = "";
-        switch (fileExtension) {
-          case 'stl': primaryColor = "#059669"; secondaryColor = "#047857"; shadowColor = "#6b7280"; fileTypeLabel = "STL"; break;
-          case 'step':
-          case 'stp': primaryColor = "#dc2626"; secondaryColor = "#b91c1c"; shadowColor = "#6b7280"; fileTypeLabel = "STEP"; break;
-          case 'iges':
-          case 'igs': primaryColor = "#7c3aed"; secondaryColor = "#6d28d9"; shadowColor = "#6b7280"; fileTypeLabel = "IGES"; break;
-          case 'sldprt': primaryColor = "#ea580c"; secondaryColor = "#c2410c"; shadowColor = "#6b7280"; fileTypeLabel = "SLDPRT"; break;
-          case 'obj': primaryColor = "#0891b2"; secondaryColor = "#0e7490"; shadowColor = "#6b7280"; fileTypeLabel = "OBJ"; break;
-          default: fileTypeLabel = fileExtension.toUpperCase();
-        }
-        const size = 45;
-        ctx.fillStyle = shadowColor; ctx.globalAlpha = 0.3; ctx.fillRect(centerX - size + 8, centerY + 8, size * 2, size); ctx.globalAlpha = 1;
-        ctx.fillStyle = shadowColor; ctx.fillRect(centerX - size + 15, centerY - 15, size * 1.5, size);
-        ctx.fillStyle = secondaryColor; ctx.beginPath(); ctx.moveTo(centerX - size, centerY); ctx.lineTo(centerX - size + 15, centerY - 15); ctx.lineTo(centerX - size + 15, centerY - 15 + size); ctx.lineTo(centerX - size, centerY + size); ctx.closePath(); ctx.fill();
-        ctx.fillStyle = primaryColor; ctx.fillRect(centerX - size, centerY, size * 1.5, size);
-        ctx.fillStyle = "#e2e8f0"; ctx.beginPath(); ctx.moveTo(centerX - size, centerY); ctx.lineTo(centerX - size + 15, centerY - 15); ctx.lineTo(centerX - size + 15 + size * 1.5, centerY - 15); ctx.lineTo(centerX - size + size * 1.5, centerY); ctx.closePath(); ctx.fill();
-        ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 1; ctx.globalAlpha = 0.7;
-        for (let i = 1; i < 3; i++) { const x = centerX - size + (size * 1.5 * i / 3); ctx.beginPath(); ctx.moveTo(x, centerY); ctx.lineTo(x, centerY + size); ctx.stroke(); }
-        for (let i = 1; i < 3; i++) { const y = centerY + (size * i / 3); ctx.beginPath(); ctx.moveTo(centerX - size, y); ctx.lineTo(centerX - size + size * 1.5, y); ctx.stroke(); }
-        ctx.globalAlpha = 1;
-        ctx.fillStyle = "#374151"; ctx.font = "bold 14px 'Segoe UI', sans-serif"; ctx.textAlign = "center"; ctx.fillText(fileTypeLabel, centerX, centerY + size + 25);
-        const fileSizeMB = (file.size / 1024 / 1024).toFixed(1);
-        ctx.fillStyle = "#6b7280"; ctx.font = "10px 'Segoe UI', sans-serif"; ctx.fillText(`${fileSizeMB} MB`, centerX, centerY + size + 40);
-        ctx.fillStyle = primaryColor; ctx.font = "bold 12px 'Segoe UI', sans-serif"; ctx.textAlign = "left"; ctx.fillText("3D", 10, 20);
-        resolve(canvas.toDataURL("image/png"));
-      } catch {
-        resolve('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==');
-      }
-    });
-  };
 
-  const calculateVolumeFromAPI = async (file: File): Promise<{volume: number, method: 'calculated' | 'estimated'}> => {
-    try {
-      const formData = new FormData();
-      formData.append('file', file);
-      const response = await fetch('/api/calculate-volume', { method: 'POST', body: formData });
-      if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
-      const data: VolumeCalculationResponse = await response.json();
-      if (!data.success) throw new Error(data.message || 'Volume calculation failed');
-      const volumeInCm3 = data.volume / 1000;
-      return { volume: Math.round(volumeInCm3 * 100) / 100, method: data.method };
-    } catch {
-      const estimatedVolumeInCm3 = (file.size / 1024) * 0.045;
-      return { volume: Math.round(estimatedVolumeInCm3 * 100) / 100, method: 'estimated' };
-    }
-  };
 
-  const calculateWeight = (volume: number, printType: string, material: string): number => {
-    const materialData = MATERIALS[printType as keyof typeof MATERIALS]?.find((m) => m.value === material);
-    const density = materialData?.density ?? 1.175;
-    return Math.round(volume * density * 100) / 100;
-  };
 
-  const calculateEstimatedCost = (
-    volume: number,
-    weight: number,
-    printType: string,
-    material: string,
-    finish: string,
-    quantity: number,
-  ): number => {
-    const materialData = MATERIALS[printType as keyof typeof MATERIALS]?.find((m) => m.value === material);
-    const pricePerGram = materialData?.pricePerGram ?? 12;
-    const materialCost = weight * pricePerGram;
-    const finishMultiplier = FINISHES.find((f) => f.value === finish)?.priceMultiplier ?? 1;
-    const calculatedPrice = materialCost * finishMultiplier * quantity;
-    const minimumPriceSettings = localStorage.getItem('minimumPriceSettings');
-    const settings = minimumPriceSettings ? JSON.parse(minimumPriceSettings) : { enabled: true, amount: 200 };
-    return Math.round(settings.enabled ? Math.max(calculatedPrice, settings.amount) : calculatedPrice);
-  };
 
-  const handleFileUpload = async (files: FileList) => {
-    const newFiles: UploadedFile[] = [];
-    for (const file of Array.from(files)) {
-      const allowedTypes = [".stl", ".step", ".stp", ".iges", ".igs", ".sldprt", ".obj", ".3mf", ".ply"];
-      const fileExtension = "." + file.name.split(".").pop()?.toLowerCase();
-      if (!allowedTypes.includes(fileExtension)) continue;
-      const formData = new FormData();
-      formData.append('file', file);
-      try {
-        const response = await fetch('/api/conversion/upload-3d', { method: 'POST', body: formData });
-        if (!response.ok) throw new Error('Upload failed');
-        const uploadResult = await response.json();
-        const thumbnail = await generateThumbnail(file);
-        const id = Date.now().toString() + Math.random().toString(36).substr(2, 9);
-        const initialFile: UploadedFile = {
-          id,
-          file,
-          thumbnail,
-          previewPath: uploadResult.previewPath,
-          fileType: uploadResult.fileType,
-          printType: "sla",
-          material: "abs_alike",
-          finish: "standard",
-          quantity: 1,
-          volume: 0,
-          weight: 0,
-          volumeMethod: 'estimated',
-          estimatedCost: 100,
-          isCalculatingVolume: true,
-        };
-        newFiles.push(initialFile);
-      } catch {
-        const thumbnail = await generateThumbnail(file);
-        const id = Date.now().toString() + Math.random().toString(36).substr(2, 9);
-        newFiles.push({
-          id,
-          file,
-          thumbnail,
-          fileType: 'unsupported',
-          printType: "sla",
-          material: "abs_alike",
-          finish: "standard",
-          quantity: 1,
-          volume: 0,
-          weight: 0,
-          volumeMethod: 'estimated',
-          estimatedCost: 100,
-          isCalculatingVolume: true,
-        });
-      }
-    }
-
-    setUploadedFiles((prev) => [...prev, ...newFiles]);
-
-    newFiles.forEach(async (fileObj) => {
-      try {
-        const { volume, method } = await calculateVolumeFromAPI(fileObj.file);
-        const weight = calculateWeight(volume, fileObj.printType, fileObj.material);
-        setUploadedFiles((prev) => prev.map((f) => f.id === fileObj.id ? {
-          ...f,
-          volume,
-          weight,
-          volumeMethod: method,
-          isCalculatingVolume: false,
-          estimatedCost: calculateEstimatedCost(volume, weight, f.printType, f.material, f.finish, f.quantity),
-        } : f));
-      } catch {
-        const fallbackVolume = (fileObj.file.size / 1024) * 0.045;
-        const fallbackWeight = calculateWeight(fallbackVolume, fileObj.printType, fileObj.material);
-        setUploadedFiles((prev) => prev.map((f) => f.id === fileObj.id ? {
-          ...f,
-          isCalculatingVolume: false,
-          volume: fallbackVolume,
-          weight: fallbackWeight,
-          volumeMethod: 'estimated' as const,
-          estimatedCost: calculateEstimatedCost(fallbackVolume, fallbackWeight, f.printType, f.material, f.finish, f.quantity),
-        } : f));
-      }
-    });
-  };
 
   const handleDrop = useCallback((e: React.DragEvent) => { e.preventDefault(); setIsDragOver(false); handleFileUpload(e.dataTransfer.files); }, []);
   const handleDragOver = useCallback((e: React.DragEvent) => { e.preventDefault(); setIsDragOver(true); }, []);
   const handleDragLeave = useCallback((e: React.DragEvent) => { e.preventDefault(); setIsDragOver(false); }, []);
 
-  const removeFile = useCallback((id: string) => { setUploadedFiles((prev) => prev.filter((file) => file.id !== id)); }, []);
 
-  const updateFileProperty = useCallback((id: string, property: keyof UploadedFile, value: any) => {
-    setUploadedFiles((prev) => prev.map((file) => {
-      if (file.id !== id) return file;
-      let updated = { ...file, [property]: value } as UploadedFile;
-      if (property === "printType") {
-        const availableMaterials = MATERIALS[value as keyof typeof MATERIALS] || [];
-        updated.material = availableMaterials[0]?.value || "";
-      }
-      if (property === "printType" || property === "material") {
-        updated.weight = calculateWeight(
-          updated.volume,
-          property === "printType" ? value : updated.printType,
-          property === "material" ? value : updated.material,
-        );
-      }
-      if (["printType", "material", "finish", "quantity"].includes(property as string)) {
-        updated.estimatedCost = calculateEstimatedCost(
-          updated.volume,
-          updated.weight,
-          property === "printType" ? value : updated.printType,
-          property === "material" ? value : updated.material,
-          property === "finish" ? value : updated.finish,
-          property === "quantity" ? value : updated.quantity,
-        );
-      }
-      return updated;
-    }));
-  }, []);
 
   const totalCost = useMemo(() => uploadedFiles.reduce((sum, file) => sum + file.estimatedCost, 0), [uploadedFiles]);
 
@@ -324,19 +119,6 @@ export default function Index() {
   };
   const taxDetails = useMemo(() => calculateTaxDetails(), [totalCost, uploadedFiles, quotationCharges]);
 
-  const recalculateAllCosts = useCallback(() => {
-    setUploadedFiles(prev => prev.map(file => ({
-      ...file,
-      estimatedCost: calculateEstimatedCost(
-        file.volume,
-        file.weight,
-        file.printType,
-        file.material,
-        file.finish,
-        file.quantity
-      )
-    })));
-  }, []);
 
   useEffect(() => {
     const handleStorageChange = (e: StorageEvent) => {
