@@ -95,7 +95,8 @@ export const generateQuotationPDF = (quotationData: any, quotationNumber: string
     <style>
         @page {
             size: A4;
-            margin: 15mm 10mm; /* Top/Bottom 15mm, Left/Right 10mm */
+            margin: 20mm 18mm; /* Top/Bottom 20mm, Left/Right 18mm */
+            @top-center { content: element(doc-header); }
             @bottom-right {
                 content: "Page " counter(page) " of " counter(pages);
                 font-size: 9pt;
@@ -122,6 +123,7 @@ export const generateQuotationPDF = (quotationData: any, quotationNumber: string
             padding-bottom: 12px;
             margin-bottom: 16px;
         }
+        .print-header { position: running(doc-header); }
 
         .company-name {
             font-size: 20pt;
@@ -304,12 +306,17 @@ export const generateQuotationPDF = (quotationData: any, quotationNumber: string
     </style>
 </head>
 <body>
-    <div class="header">
-        <div class="company-name">PROTOFORGELABS PRIVATE LIMITED</div>
-        <div class="quotation-title">QUOTATION</div>
-        <div class="quotation-info">
-            <strong>Quotation No:</strong> ${quotationNumber} | 
-            <strong>Date:</strong> ${formatDate(currentDate)} | 
+    <div class="header print-header" id="doc-header" style="display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;">
+        <div style="text-align:left;">
+            ${(() => { const logo = localStorage.getItem('company.logo'); return logo ? `<img src="${logo}" alt="Logo" style="max-width:120px;max-height:60px;object-fit:contain;"/>` : `<div style='font-weight:bold;color:#999'>Company Logo</div>`; })()}
+        </div>
+        <div>
+          <div class="company-name">PROTOFORGELABS PRIVATE LIMITED</div>
+          <div class="quotation-title">QUOTATION</div>
+        </div>
+        <div class="quotation-info" style="text-align:right;">
+            <strong>Quotation No:</strong> ${quotationNumber}<br/>
+            <strong>Date:</strong> ${formatDate(currentDate)}<br/>
             <strong>Time:</strong> ${formatTime(currentDate)}
         </div>
     </div>
@@ -335,19 +342,31 @@ export const generateQuotationPDF = (quotationData: any, quotationNumber: string
         </div>
     </div>
 
-    <table>
+    <table style="table-layout:fixed;">
+        <colgroup>
+          <col style="width:22px"/>
+          <col style="width:52px"/>
+          <col />
+          <col style="width:55px"/>
+          <col style="width:70px"/>
+          <col style="width:50px"/>
+          <col style="width:32px"/>
+          <col style="width:60px"/>
+          <col style="width:60px"/>
+          <col style="width:70px"/>
+        </colgroup>
         <thead>
             <tr>
-                <th style="width: 22px;">S.No</th>
-                <th style="width: 52px;">Preview</th>
+                <th>S.No</th>
+                <th>Preview</th>
                 <th>Item Description</th>
-                <th style="width: 55px;">Type</th>
-                <th style="width: 70px;">Material</th>
-                <th style="width: 50px;">Finish</th>
-                <th style="width: 32px;">Qty</th>
-                <th style="width: 60px;">Volume (cm³)</th>
-                <th style="width: 60px;">Weight (g)</th>
-                <th style="width: 70px;">Amount (₹)</th>
+                <th>Type</th>
+                <th>Material</th>
+                <th>Finish</th>
+                <th>Qty</th>
+                <th>Volume (cm³)</th>
+                <th>Weight (g)</th>
+                <th>Amount (₹)</th>
             </tr>
         </thead>
         <tbody>
@@ -410,6 +429,7 @@ export const generateQuotationPDF = (quotationData: any, quotationNumber: string
                     <td style="text-align: right;">₹${sgstAmount.toLocaleString('en-IN')}</td>
                 </tr>
             `}
+            ${(() => { const enabled = JSON.parse(localStorage.getItem('additionalChargesEnabled') || 'true'); return enabled ? `
             <tr>
                 <td colspan="9">Packaging Charges</td>
                 <td style="text-align: right;">₹${quotationData.charges.packagingCharges.toLocaleString('en-IN')}</td>
@@ -417,13 +437,25 @@ export const generateQuotationPDF = (quotationData: any, quotationNumber: string
             <tr>
                 <td colspan="9">Courier Charges</td>
                 <td style="text-align: right;">₹${quotationData.charges.courierCharges.toLocaleString('en-IN')}</td>
-            </tr>
+            </tr>` : `<tr><td colspan="10" style="color:#555">Note: Shipping charges at actual</td></tr>`; })()}
             <tr class="grand-total">
                 <td colspan="9"><strong>GRAND TOTAL</strong></td>
                 <td style="text-align: right;"><strong>₹${grandTotal.toLocaleString('en-IN')}</strong></td>
             </tr>
         </tbody>
     </table>
+
+    <div class="notes">
+        <h3>Quotation Summary</h3>
+        <ul>
+          <li>Subtotal: ₹${subtotal.toLocaleString('en-IN')}</li>
+          ${(regularDiscountAmount > 0) ? `<li>Regular Discount: -₹${regularDiscountAmount.toLocaleString('en-IN')}</li>` : ''}
+          ${(volumeDiscountAmount > 0) ? `<li>Volume Discount: -₹${volumeDiscountAmount.toLocaleString('en-IN')}</li>` : ''}
+          <li>Tax: ₹${totalTax.toLocaleString('en-IN')}</li>
+          ${(() => { const enabled = JSON.parse(localStorage.getItem('additionalChargesEnabled') || 'true'); return enabled ? `<li>Packaging: ₹${quotationData.charges.packagingCharges.toLocaleString('en-IN')}</li><li>Courier: ₹${quotationData.charges.courierCharges.toLocaleString('en-IN')}</li>` : `<li>Shipping charges at actual</li>`; })()}
+          <li><strong>Grand Total: ₹${grandTotal.toLocaleString('en-IN')}</strong></li>
+        </ul>
+    </div>
 
     <div class="notes">
         <h3>Manufacturing Accuracy (Default until stated otherwise):</h3>
