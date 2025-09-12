@@ -40,10 +40,10 @@ export async function generateThumbnail(
     const height = 600;
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 1000);
-    const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, alpha: false });
+    const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, alpha: true });
     renderer.setSize(width, height);
     renderer.setPixelRatio(1);
-    renderer.setClearColor('#f5f5f5', 1); // background
+    renderer.setClearAlpha(0);
 
     // Lights
     const ambient = new THREE.AmbientLight(0xffffff, 0.8);
@@ -58,7 +58,7 @@ export async function generateThumbnail(
     const group = new THREE.Group();
     scene.add(group);
 
-    const partColor = new THREE.Color('#444444');
+    const partColor = new THREE.Color('#BEBEBE');
 
     const loadSTL = async () => {
       const loader = new STLLoader();
@@ -99,7 +99,7 @@ export async function generateThumbnail(
     const maxDim = Math.max(size.x, size.y, size.z);
     const fov = camera.fov * (Math.PI / 180);
     let cameraZ = (maxDim / 2) / Math.tan(fov / 2);
-    cameraZ *= 1.6; // padding factor
+    cameraZ *= 1.05; // near edge-to-edge
     camera.position.set(cameraZ, cameraZ, cameraZ);
     camera.lookAt(new THREE.Vector3(0, 0, 0));
 
@@ -111,7 +111,19 @@ export async function generateThumbnail(
     await new Promise((r) => setTimeout(r, 200));
     renderer.render(scene, camera);
 
-    const dataUrl = renderer.domElement.toDataURL('image/png');
+    const glCanvas = renderer.domElement as HTMLCanvasElement;
+    const out = document.createElement('canvas');
+    out.width = width; out.height = height;
+    const ctx = out.getContext('2d');
+    if (ctx) {
+      const grad = ctx.createLinearGradient(0, 0, 0, height);
+      grad.addColorStop(0, '#404040');
+      grad.addColorStop(1, '#000000');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, width, height);
+      ctx.drawImage(glCanvas, 0, 0);
+    }
+    const dataUrl = out.toDataURL('image/png');
 
     // Cleanup
     try { renderer.dispose(); } catch {}
