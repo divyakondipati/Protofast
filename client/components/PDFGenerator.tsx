@@ -192,13 +192,13 @@ export const generateQuotationPDF = (quotationData: any, quotationNumber: string
         }
 
         .thumbnail-cell {
-            width: 40px;
+            width: 52px;
             text-align: center;
         }
 
         .thumbnail-img {
-            width: 35px;
-            height: 35px;
+            width: 46px;
+            height: 46px;
             object-fit: contain;
             border-radius: 2px;
             background: #f5f5f5;
@@ -339,7 +339,7 @@ export const generateQuotationPDF = (quotationData: any, quotationNumber: string
         <thead>
             <tr>
                 <th style="width: 22px;">S.No</th>
-                <th style="width: 40px;">Preview</th>
+                <th style="width: 52px;">Preview</th>
                 <th>Item Description</th>
                 <th style="width: 55px;">Type</th>
                 <th style="width: 70px;">Material</th>
