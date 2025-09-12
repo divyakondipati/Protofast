@@ -9,6 +9,8 @@ import FileUploadArea from "@/components/FileUploadArea";
 import FileTable from "@/components/FileTable";
 import ClientInfoForm from "@/components/ClientInfoForm";
 import QuotationSummary from "@/components/QuotationSummary";
+import { useFileUpload } from '@/hooks/useFileUpload';
+import { useCostCalculation } from '@/hooks/useCostCalculation';
 
 interface UploadedFile {
   id: string;
@@ -45,39 +47,12 @@ interface QuotationCharges {
   courierCharges: number; // fixed amount
 }
 
-const PRINT_TYPES = [
-  { value: "fdm", label: "FDM" },
-  { value: "sla", label: "SLA" },
-  { value: "metal", label: "Metal" },
-] as const;
-
-const MATERIALS = {
-  fdm: [
-    { value: "pla", label: "PLA", density: 1.24, pricePerGram: 8 },
-    { value: "abs", label: "ABS", density: 1.175, pricePerGram: 12 },
-    { value: "petg", label: "PETG", density: 1.27, pricePerGram: 15 },
-  ],
-  sla: [
-    { value: "abs_alike", label: "ABS Alike", density: 1.1, pricePerGram: 12 },
-    { value: "clear_transparent", label: "Clear Transparent", density: 1.05, pricePerGram: 12 },
-    { value: "black_8k_brittle", label: "Black 8K Brittle", density: 1.15, pricePerGram: 12 },
-  ],
-  metal: [
-    { value: "stainless_steel", label: "Stainless Steel", density: 7.9, pricePerGram: 180 },
-    { value: "aluminum", label: "Aluminum", density: 2.7, pricePerGram: 120 },
-    { value: "titanium", label: "Titanium", density: 4.5, pricePerGram: 850 },
-  ],
-} as const;
-
-const FINISHES = [
-  { value: "standard", label: "Standard", priceMultiplier: 1.0 },
-  { value: "smooth", label: "Smooth", priceMultiplier: 1.3 },
-  { value: "painted", label: "Painted", priceMultiplier: 1.8 },
-] as const;
+import { PRINT_TYPES, MATERIALS, FINISHES } from '@/lib/printing';
 
 export default function Index() {
   const { user, isAuthenticated, signOut } = useAuth();
-  const [uploadedFiles, setUploadedFiles] = useState<UploadedFile[]>([]);
+  // use upload hook
+  // eslint-disable-next-line @typescript-eslint/no-var-requires
   const [isDragOver, setIsDragOver] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -438,7 +413,7 @@ export default function Index() {
               materials={MATERIALS}
               printTypes={PRINT_TYPES as unknown as any[]}
               finishes={FINISHES as unknown as any[]}
-              onUpdateFile={updateFileProperty}
+              onUpdateFile={updateFileProperty as any}
               onRemoveFile={removeFile}
             />
 
