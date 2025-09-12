@@ -217,7 +217,7 @@ const QuotationGenerator: React.FC<QuotationGeneratorProps> = ({
               <thead>
                 <tr className="bg-gray-100">
                   <th className="border border-gray-300 p-2">S.No</th>
-                  <th className="border border-gray-300 p-2" style={{ width: 40 }}>Preview</th>
+                  <th className="border border-gray-300 p-2" style={{ width: 52 }}>Preview</th>
                   <th className="border border-gray-300 p-2">Item</th>
                   <th className="border border-gray-300 p-2">Type</th>
                   <th className="border border-gray-300 p-2">Material</th>
@@ -235,7 +235,7 @@ const QuotationGenerator: React.FC<QuotationGeneratorProps> = ({
                       {index + 1}
                     </td>
                     <td className="border border-gray-300 p-2 text-center">
-                      <img src={file.thumbnail} alt="thumb" className="inline-block" style={{ width: 35, height: 35, objectFit: "contain", background: "#f5f5f5", borderRadius: 2 }} />
+                      <img src={file.thumbnail} alt="thumb" className="inline-block" style={{ width: 46, height: 46, objectFit: "contain", background: "#f5f5f5", borderRadius: 2 }} />
                     </td>
                     <td className="border border-gray-300 p-2">
                       <div className="truncate" title={name}>{display}</div>
@@ -291,7 +291,7 @@ const QuotationGenerator: React.FC<QuotationGeneratorProps> = ({
             </div>
           </div>
         </div>
-        <div className="flex justify-center space-x-4 mt-4">
+        <div className="sticky bottom-0 z-10 bg-white border-t pt-3 pb-3 flex justify-center space-x-4 mt-4">
           <Button
             onClick={generatePDF}
             disabled={isGenerating}
