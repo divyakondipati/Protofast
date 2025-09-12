@@ -39,7 +39,7 @@ export async function generateThumbnail(
     const width = 600;
     const height = 600;
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 1000);
+    const camera = new THREE.PerspectiveCamera(45, width / height, 0.01, 5000);
     const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, alpha: true });
     renderer.setSize(width, height);
     renderer.setPixelRatio(1);
@@ -96,11 +96,25 @@ export async function generateThumbnail(
     const center = box.getCenter(new THREE.Vector3());
     group.position.sub(center); // center model at origin
 
-    const maxDim = Math.max(size.x, size.y, size.z);
+    const radius = new THREE.Vector3(size.x, size.y, size.z).length() / 2; // bounding sphere approx
     const fov = camera.fov * (Math.PI / 180);
-    let cameraZ = (maxDim / 2) / Math.tan(fov / 2);
-    cameraZ *= 1.05; // near edge-to-edge
-    camera.position.set(cameraZ, cameraZ, cameraZ);
+    const fovH = 2 * Math.atan(Math.tan(fov / 2) * camera.aspect);
+
+    // 1mm margin on each side -> convert to pixels (approx 96dpi => ~3.78px); we choose 4px
+    const marginPx = 4;
+    const usableW = width - 2 * marginPx;
+    const usableH = height - 2 * marginPx;
+    const scaleW = width / usableW;
+    const scaleH = height / usableH;
+
+    const distV = radius / Math.sin(fov / 2);
+    const distH = radius / Math.sin(fovH / 2);
+    let distance = Math.max(distV, distH);
+    distance *= Math.max(scaleW, scaleH); // apply margin scaling
+
+    // isometric angle for better visualization
+    const dir = new THREE.Vector3(1, 1, 1).normalize();
+    camera.position.copy(dir.multiplyScalar(distance));
     camera.lookAt(new THREE.Vector3(0, 0, 0));
 
     // slight tilt for better view
