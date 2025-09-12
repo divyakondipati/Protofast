@@ -23,6 +23,7 @@ export interface UploadedFile {
   volumeMethod: "calculated" | "estimated";
   estimatedCost: number;
   isCalculatingVolume?: boolean;
+  serverPath?: string;
 }
 
 export function useFileUpload() {
@@ -82,13 +83,26 @@ export function useFileUpload() {
         });
         if (!response.ok) throw new Error("Upload failed");
         const uploadResult = await response.json();
-        const thumbnail = await generateThumbnail(file);
+        let thumbUrl = await generateThumbnail(file, uploadResult.previewPath, uploadResult.fileType);
+        try {
+          if (thumbUrl.startsWith('data:image')) {
+            const saveRes = await fetch('/api/conversion/save-thumbnail', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ image: thumbUrl, source: uploadResult.originalPath })
+            });
+            if (saveRes.ok) {
+              const saved = await saveRes.json();
+              if (saved && saved.url) thumbUrl = saved.url;
+            }
+          }
+        } catch {}
         const id =
           Date.now().toString() + Math.random().toString(36).substr(2, 9);
         newFiles.push({
           id,
           file,
-          thumbnail,
+          thumbnail: thumbUrl,
           previewPath: uploadResult.previewPath,
           fileType: uploadResult.fileType,
           printType: "sla",
@@ -100,6 +114,7 @@ export function useFileUpload() {
           volumeMethod: "estimated",
           estimatedCost: 100,
           isCalculatingVolume: true,
+          serverPath: uploadResult.originalPath,
         });
       } catch {
         const thumbnail = await generateThumbnail(file);
