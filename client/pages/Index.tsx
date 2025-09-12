@@ -204,9 +204,11 @@ export default function Index() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-16">
             <div className="flex items-center space-x-3">
-              <div className="w-8 h-8 bg-[#111827] rounded-lg flex items-center justify-center">
-                <span className="text-white font-bold text-sm">3D</span>
-              </div>
+              {(() => { const logo = localStorage.getItem('company.logo'); return logo ? (
+                <img src={logo} alt="Logo" className="object-contain" style={{ maxWidth: 120, maxHeight: 32 }} />
+              ) : (
+                <div className="text-gray-400 font-semibold">Company Logo</div>
+              ); })()}
               <span className="text-xl font-bold text-gray-900">
                 PrintQuote
               </span>
