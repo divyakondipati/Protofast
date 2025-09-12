@@ -43,22 +43,23 @@ export async function generateThumbnail(
     const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, alpha: true });
     renderer.setSize(width, height);
     renderer.setPixelRatio(1);
-    renderer.setClearAlpha(0);
+    renderer.setClearColor('#f5f5f5', 1);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
     // Lights
-    const ambient = new THREE.AmbientLight(0xffffff, 0.8);
+    const ambient = new THREE.AmbientLight(0xffffff, 0.35);
     scene.add(ambient);
-    const dir1 = new THREE.DirectionalLight(0xffffff, 0.8);
-    dir1.position.set(1, 1, 1);
-    scene.add(dir1);
-    const dir2 = new THREE.DirectionalLight(0xffffff, 0.4);
-    dir2.position.set(-1, -0.5, -1);
-    scene.add(dir2);
+    const hemi = new THREE.HemisphereLight(0xffffff, 0xe5e5e5, 0.25);
+    scene.add(hemi);
+    const key = new THREE.DirectionalLight(0xffffff, 1.0); key.position.set(3, 6, 5); key.castShadow = true; key.shadow.mapSize.set(1024,1024); scene.add(key);
+    const fill = new THREE.DirectionalLight(0xffffff, 0.6); fill.position.set(-5, 3, 2); scene.add(fill);
+    const rim = new THREE.DirectionalLight(0xffffff, 0.4); rim.position.set(5, -3, -5); scene.add(rim);
 
     const group = new THREE.Group();
     scene.add(group);
 
-    const partColor = new THREE.Color('#BEBEBE');
+    const partColor = new THREE.Color('#444444');
 
     const loadSTL = async () => {
       const loader = new STLLoader();
@@ -125,19 +126,7 @@ export async function generateThumbnail(
     await new Promise((r) => setTimeout(r, 200));
     renderer.render(scene, camera);
 
-    const glCanvas = renderer.domElement as HTMLCanvasElement;
-    const out = document.createElement('canvas');
-    out.width = width; out.height = height;
-    const ctx = out.getContext('2d');
-    if (ctx) {
-      const grad = ctx.createLinearGradient(0, 0, 0, height);
-      grad.addColorStop(0, '#404040');
-      grad.addColorStop(1, '#000000');
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, width, height);
-      ctx.drawImage(glCanvas, 0, 0);
-    }
-    const dataUrl = out.toDataURL('image/png');
+    const dataUrl = renderer.domElement.toDataURL('image/png');
 
     // Cleanup
     try { renderer.dispose(); } catch {}
