@@ -1053,15 +1053,58 @@ export default function Admin() {
                 <h4 className="font-medium text-gray-900">Company Logo</h4>
                 <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center">
                   <div className="text-gray-600 mb-4">
-                    Upload company logo for quotations
+                    Upload company logo for quotations (PNG, JPG, SVG; recommended 400×120px)
                   </div>
-                  <Button variant="outline">
-                    <Upload className="mr-2 h-4 w-4" />
-                    Upload Logo
-                  </Button>
+                  <input
+                    type="file"
+                    accept="image/png,image/jpeg,image/svg+xml"
+                    onChange={async (e) => {
+                      const file = e.target.files?.[0];
+                      if (!file) return;
+                      const reader = new FileReader();
+                      reader.onload = () => {
+                        try {
+                          localStorage.setItem('company.logo', String(reader.result));
+                          alert('Logo saved. New quotations will show the updated logo.');
+                        } catch {}
+                      };
+                      reader.readAsDataURL(file);
+                    }}
+                    className="block mx-auto"
+                  />
+                  <div className="mt-4">
+                    {(() => { const logo = localStorage.getItem('company.logo'); return logo ? (
+                      <img src={logo} alt="Company Logo" className="mx-auto" style={{ maxWidth: 200, maxHeight: 80, objectFit: 'contain' }} />
+                    ) : (
+                      <div className="text-gray-400">No logo uploaded</div>
+                    ); })()}
+                  </div>
+                  <div className="mt-3 space-x-2">
+                    <Button variant="outline" onClick={() => { localStorage.removeItem('company.logo'); alert('Logo removed'); }}>
+                      Remove Logo
+                    </Button>
+                  </div>
                   <p className="text-xs text-gray-500 mt-2">
-                    Recommended: PNG format, 300x100px or similar aspect ratio
+                    Recommended: PNG/JPG/SVG, 400×120px. Max display: 120×60px.
                   </p>
+                </div>
+              </div>
+
+              <div className="space-y-4">
+                <h4 className="font-medium text-gray-900">Additional Charges</h4>
+                <div className="p-4 border rounded-lg flex items-center justify-between">
+                  <div>
+                    <div className="font-medium">Include Packaging & Courier in quotes</div>
+                    <div className="text-xs text-gray-500">When OFF, shipping charges will be shown as “at actual” and excluded from totals.</div>
+                  </div>
+                  <div className="flex items-center space-x-2">
+                    <input
+                      type="checkbox"
+                      defaultChecked={JSON.parse(localStorage.getItem('additionalChargesEnabled') || 'true')}
+                      onChange={(e) => localStorage.setItem('additionalChargesEnabled', JSON.stringify(e.target.checked))}
+                    />
+                    <span className="text-sm text-gray-700">Toggle</span>
+                  </div>
                 </div>
               </div>
             </div>
