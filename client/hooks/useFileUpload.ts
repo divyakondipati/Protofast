@@ -83,13 +83,20 @@ export function useFileUpload() {
         });
         if (!response.ok) throw new Error("Upload failed");
         const uploadResult = await response.json();
-        let thumbUrl = await generateThumbnail(file, uploadResult.previewPath, uploadResult.fileType);
+        let thumbUrl = await generateThumbnail(
+          file,
+          uploadResult.previewPath,
+          uploadResult.fileType,
+        );
         try {
-          if (thumbUrl.startsWith('data:image')) {
-            const saveRes = await fetch('/api/conversion/save-thumbnail', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ image: thumbUrl, source: uploadResult.originalPath })
+          if (thumbUrl.startsWith("data:image")) {
+            const saveRes = await fetch("/api/conversion/save-thumbnail", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                image: thumbUrl,
+                source: uploadResult.originalPath,
+              }),
             });
             if (saveRes.ok) {
               const saved = await saveRes.json();

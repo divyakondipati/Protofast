@@ -8,7 +8,9 @@ const router = express.Router();
 
 const thumbnailsDir = path.join(process.cwd(), "uploads", "thumbnails");
 (async () => {
-  try { await fs.mkdir(thumbnailsDir, { recursive: true }); } catch {}
+  try {
+    await fs.mkdir(thumbnailsDir, { recursive: true });
+  } catch {}
 })();
 
 // Configure multer for file uploads
@@ -140,19 +142,28 @@ router.get("/converted/:filename", (req, res) => {
 router.post("/save-thumbnail", async (req, res) => {
   try {
     const { image, source } = req.body || {};
-    if (!image || typeof image !== 'string' || !image.startsWith('data:image')) {
-      return res.status(400).json({ error: 'Invalid image data' });
+    if (
+      !image ||
+      typeof image !== "string" ||
+      !image.startsWith("data:image")
+    ) {
+      return res.status(400).json({ error: "Invalid image data" });
     }
-    const base64 = image.split(',')[1];
-    const buffer = Buffer.from(base64, 'base64');
-    const baseName = source ? path.basename(source, path.extname(source)) : `thumb-${Date.now()}`;
+    const base64 = image.split(",")[1];
+    const buffer = Buffer.from(base64, "base64");
+    const baseName = source
+      ? path.basename(source, path.extname(source))
+      : `thumb-${Date.now()}`;
     const fileName = `${baseName}.png`;
     const filePath = path.join(thumbnailsDir, fileName);
     await fs.writeFile(filePath, buffer);
-    return res.json({ success: true, url: `/api/conversion/thumbnails/${fileName}` });
+    return res.json({
+      success: true,
+      url: `/api/conversion/thumbnails/${fileName}`,
+    });
   } catch (e) {
-    console.error('save-thumbnail error', e);
-    return res.status(500).json({ error: 'Failed to save thumbnail' });
+    console.error("save-thumbnail error", e);
+    return res.status(500).json({ error: "Failed to save thumbnail" });
   }
 });
 

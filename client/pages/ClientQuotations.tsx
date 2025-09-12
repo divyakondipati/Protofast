@@ -182,11 +182,15 @@ export default function ClientQuotations() {
 
   const downloadQuotationPDF = async (quotation: QuotationData) => {
     try {
-      const additionalChargesEnabled = JSON.parse(localStorage.getItem('additionalChargesEnabled') || 'true');
+      const additionalChargesEnabled = JSON.parse(
+        localStorage.getItem("additionalChargesEnabled") || "true",
+      );
       const quotationData = {
         files: quotation.files,
         clientInfo: quotation.clientInfo,
-        charges: additionalChargesEnabled ? quotation.charges : { ...quotation.charges, packagingCharges: 0, courierCharges: 0 },
+        charges: additionalChargesEnabled
+          ? quotation.charges
+          : { ...quotation.charges, packagingCharges: 0, courierCharges: 0 },
         totalCost: quotation.files.reduce(
           (sum, file) => sum + file.estimatedCost,
           0,

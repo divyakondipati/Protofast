@@ -175,27 +175,76 @@ const QuotationGenerator: React.FC<QuotationGeneratorProps> = ({
         </DialogHeader>
         <div
           className="border rounded-lg bg-white"
-          style={{ width: "210mm", minHeight: "297mm", padding: "20mm 18mm", margin: "0 auto" }}
+          style={{
+            width: "210mm",
+            minHeight: "297mm",
+            padding: "20mm 18mm",
+            margin: "0 auto",
+          }}
         >
-          <div className="border-b-2 border-blue-600" style={{ paddingBottom: 12, marginBottom: 16, display:'grid', gridTemplateColumns:'1fr auto 1fr', alignItems:'center', gap:8 }}>
-            <div style={{textAlign:'left'}}>
-              {(() => { const logo = localStorage.getItem('company.logo'); return logo ? <img src={logo} alt="Logo" style={{ maxWidth:120, maxHeight:60, objectFit:'contain' }} /> : <div className="text-gray-400 font-semibold">Company Logo</div>; })()}
+          <div
+            className="border-b-2 border-blue-600"
+            style={{
+              paddingBottom: 12,
+              marginBottom: 16,
+              display: "grid",
+              gridTemplateColumns: "1fr auto 1fr",
+              alignItems: "center",
+              gap: 8,
+            }}
+          >
+            <div style={{ textAlign: "left" }}>
+              {(() => {
+                const logo = localStorage.getItem("company.logo");
+                return logo ? (
+                  <img
+                    src={logo}
+                    alt="Logo"
+                    style={{
+                      maxWidth: 120,
+                      maxHeight: 60,
+                      objectFit: "contain",
+                    }}
+                  />
+                ) : (
+                  <div className="text-gray-400 font-semibold">
+                    Company Logo
+                  </div>
+                );
+              })()}
             </div>
             <div className="text-center">
-              <h1 className="font-bold text-blue-600 mb-2" style={{ fontSize: "20pt" }}>
+              <h1
+                className="font-bold text-blue-600 mb-2"
+                style={{ fontSize: "20pt" }}
+              >
                 PROTOFORGELABS PRIVATE LIMITED
               </h1>
-              <h2 className="mb-1 font-semibold" style={{ fontSize: "18pt" }}>QUOTATION</h2>
+              <h2 className="mb-1 font-semibold" style={{ fontSize: "18pt" }}>
+                QUOTATION
+              </h2>
             </div>
-            <div className="text-gray-700" style={{ fontSize: "10pt", textAlign:'right' }}>
-              <div><strong>Quotation No:</strong> {quotationNumber}</div>
-              <div><strong>Date:</strong> {formatDate(currentDate)}</div>
-              <div><strong>Time:</strong> {formatTime(currentDate)}</div>
+            <div
+              className="text-gray-700"
+              style={{ fontSize: "10pt", textAlign: "right" }}
+            >
+              <div>
+                <strong>Quotation No:</strong> {quotationNumber}
+              </div>
+              <div>
+                <strong>Date:</strong> {formatDate(currentDate)}
+              </div>
+              <div>
+                <strong>Time:</strong> {formatTime(currentDate)}
+              </div>
             </div>
           </div>
           <div className="grid md:grid-cols-2 gap-4 mb-4">
             <div className="border rounded" style={{ padding: 12 }}>
-              <h3 className="font-semibold text-blue-600 border-b" style={{ paddingBottom: 8, marginBottom: 8, fontSize: "12pt" }}>
+              <h3
+                className="font-semibold text-blue-600 border-b"
+                style={{ paddingBottom: 8, marginBottom: 8, fontSize: "12pt" }}
+              >
                 Bill To:
               </h3>
               <div className="space-y-1" style={{ fontSize: "10pt" }}>
@@ -208,7 +257,10 @@ const QuotationGenerator: React.FC<QuotationGeneratorProps> = ({
               </div>
             </div>
             <div className="border rounded" style={{ padding: 12 }}>
-              <h3 className="font-semibold text-blue-600 border-b" style={{ paddingBottom: 8, marginBottom: 8, fontSize: "12pt" }}>
+              <h3
+                className="font-semibold text-blue-600 border-b"
+                style={{ paddingBottom: 8, marginBottom: 8, fontSize: "12pt" }}
+              >
                 Ship To:
               </h3>
               <div className="whitespace-pre-line" style={{ fontSize: "10pt" }}>
@@ -218,11 +270,19 @@ const QuotationGenerator: React.FC<QuotationGeneratorProps> = ({
             </div>
           </div>
           <div className="mb-4">
-            <table className="w-full border-collapse border border-gray-300" style={{ fontSize: "10pt" }}>
+            <table
+              className="w-full border-collapse border border-gray-300"
+              style={{ fontSize: "10pt" }}
+            >
               <thead>
                 <tr className="bg-gray-100">
                   <th className="border border-gray-300 p-2">S.No</th>
-                  <th className="border border-gray-300 p-2" style={{ width: 52 }}>Preview</th>
+                  <th
+                    className="border border-gray-300 p-2"
+                    style={{ width: 52 }}
+                  >
+                    Preview
+                  </th>
                   <th className="border border-gray-300 p-2">Item</th>
                   <th className="border border-gray-300 p-2">Type</th>
                   <th className="border border-gray-300 p-2">Material</th>
@@ -233,32 +293,47 @@ const QuotationGenerator: React.FC<QuotationGeneratorProps> = ({
               <tbody>
                 {quotationData.files.map((file, index) => {
                   const name = file.file.name as string;
-                  const display = name.length > 40 ? name.slice(0, 37) + "…" : name;
+                  const display =
+                    name.length > 40 ? name.slice(0, 37) + "…" : name;
                   return (
-                  <tr key={file.id}>
-                    <td className="border border-gray-300 p-2 text-center">
-                      {index + 1}
-                    </td>
-                    <td className="border border-gray-300 p-2 text-center">
-                      <img src={file.thumbnail} alt="thumb" className="inline-block" style={{ width: 46, height: 46, objectFit: "contain", background: "#f5f5f5", borderRadius: 2 }} />
-                    </td>
-                    <td className="border border-gray-300 p-2">
-                      <div className="truncate" title={name}>{display}</div>
-                    </td>
-                    <td className="border border-gray-300 p-2">
-                      {String(file.printType).toUpperCase()}
-                    </td>
-                    <td className="border border-gray-300 p-2">
-                      {file.material}
-                    </td>
-                    <td className="border border-gray-300 p-2 text-center">
-                      {file.quantity}
-                    </td>
-                    <td className="border border-gray-300 p-2 text-right">
-                      ₹{file.estimatedCost.toLocaleString("en-IN")}
-                    </td>
-                  </tr>
-                );})}
+                    <tr key={file.id}>
+                      <td className="border border-gray-300 p-2 text-center">
+                        {index + 1}
+                      </td>
+                      <td className="border border-gray-300 p-2 text-center">
+                        <img
+                          src={file.thumbnail}
+                          alt="thumb"
+                          className="inline-block"
+                          style={{
+                            width: 46,
+                            height: 46,
+                            objectFit: "contain",
+                            background: "#f5f5f5",
+                            borderRadius: 2,
+                          }}
+                        />
+                      </td>
+                      <td className="border border-gray-300 p-2">
+                        <div className="truncate" title={name}>
+                          {display}
+                        </div>
+                      </td>
+                      <td className="border border-gray-300 p-2">
+                        {String(file.printType).toUpperCase()}
+                      </td>
+                      <td className="border border-gray-300 p-2">
+                        {file.material}
+                      </td>
+                      <td className="border border-gray-300 p-2 text-center">
+                        {file.quantity}
+                      </td>
+                      <td className="border border-gray-300 p-2 text-right">
+                        ₹{file.estimatedCost.toLocaleString("en-IN")}
+                      </td>
+                    </tr>
+                  );
+                })}
                 <tr className="bg-gray-100 font-semibold">
                   <td
                     colSpan={6}
@@ -277,42 +352,102 @@ const QuotationGenerator: React.FC<QuotationGeneratorProps> = ({
             </table>
           </div>
           <div className="bg-gray-50 border rounded" style={{ padding: 12 }}>
-            <h3 className="font-semibold text-blue-600 mb-2" style={{ fontSize: "11pt" }}>Quotation Summary</h3>
+            <h3
+              className="font-semibold text-blue-600 mb-2"
+              style={{ fontSize: "11pt" }}
+            >
+              Quotation Summary
+            </h3>
             <ul className="list-disc pl-6" style={{ fontSize: "9pt" }}>
-              <li>Subtotal: ₹{quotationData.taxDetails.subtotal.toLocaleString('en-IN')}</li>
+              <li>
+                Subtotal: ₹
+                {quotationData.taxDetails.subtotal.toLocaleString("en-IN")}
+              </li>
               {quotationData.taxDetails?.regularDiscountAmount ? (
-                <li>Regular Discount: -₹{quotationData.taxDetails.regularDiscountAmount.toLocaleString('en-IN')}</li>
+                <li>
+                  Regular Discount: -₹
+                  {quotationData.taxDetails.regularDiscountAmount.toLocaleString(
+                    "en-IN",
+                  )}
+                </li>
               ) : null}
               {quotationData.taxDetails?.volumeDiscountAmount ? (
-                <li>Volume Discount: -₹{quotationData.taxDetails.volumeDiscountAmount.toLocaleString('en-IN')}</li>
+                <li>
+                  Volume Discount: -₹
+                  {quotationData.taxDetails.volumeDiscountAmount.toLocaleString(
+                    "en-IN",
+                  )}
+                </li>
               ) : null}
-              <li>Tax: ₹{quotationData.taxDetails.totalTax.toLocaleString('en-IN')}</li>
-              {JSON.parse(localStorage.getItem('additionalChargesEnabled') || 'true') ? (
+              <li>
+                Tax: ₹
+                {quotationData.taxDetails.totalTax.toLocaleString("en-IN")}
+              </li>
+              {JSON.parse(
+                localStorage.getItem("additionalChargesEnabled") || "true",
+              ) ? (
                 <>
-                  <li>Packaging: ₹{quotationData.charges.packagingCharges.toLocaleString('en-IN')}</li>
-                  <li>Courier: ₹{quotationData.charges.courierCharges.toLocaleString('en-IN')}</li>
+                  <li>
+                    Packaging: ₹
+                    {quotationData.charges.packagingCharges.toLocaleString(
+                      "en-IN",
+                    )}
+                  </li>
+                  <li>
+                    Courier: ₹
+                    {quotationData.charges.courierCharges.toLocaleString(
+                      "en-IN",
+                    )}
+                  </li>
                 </>
               ) : (
                 <li>Shipping charges at actual</li>
               )}
-              <li><strong>Grand Total: ₹{quotationData.taxDetails.grandTotal.toLocaleString('en-IN')}</strong></li>
+              <li>
+                <strong>
+                  Grand Total: ₹
+                  {quotationData.taxDetails.grandTotal.toLocaleString("en-IN")}
+                </strong>
+              </li>
             </ul>
             <div className="mt-4">
-              <h3 className="font-semibold text-blue-600 mb-2" style={{ fontSize: "11pt" }}>Manufacturing Accuracy (Default until stated otherwise):</h3>
+              <h3
+                className="font-semibold text-blue-600 mb-2"
+                style={{ fontSize: "11pt" }}
+              >
+                Manufacturing Accuracy (Default until stated otherwise):
+              </h3>
               <div className="pl-6" style={{ fontSize: "9pt" }}>
                 {Object.values(manufacturingAccuracy).map((a) => (
                   <div key={a as string}>• {a}</div>
                 ))}
               </div>
               <div className="mt-4">
-                <h3 className="font-semibold text-blue-600 mb-2" style={{ fontSize: "11pt" }}>Bank Transfer Details:</h3>
+                <h3
+                  className="font-semibold text-blue-600 mb-2"
+                  style={{ fontSize: "11pt" }}
+                >
+                  Bank Transfer Details:
+                </h3>
                 <div style={{ fontSize: "9pt" }}>
-                  <div><strong>Account Name:</strong> {bankDetails.accountName}</div>
-                  <div><strong>A/c No:</strong> {bankDetails.accountNumber}</div>
-                  <div><strong>IFSC Code:</strong> {bankDetails.ifscCode}</div>
-                  <div><strong>Swift Code:</strong> {bankDetails.swiftCode}</div>
-                  <div><strong>Bank Name:</strong> {bankDetails.bankName}</div>
-                  <div><strong>Branch Name:</strong> {bankDetails.branchName}</div>
+                  <div>
+                    <strong>Account Name:</strong> {bankDetails.accountName}
+                  </div>
+                  <div>
+                    <strong>A/c No:</strong> {bankDetails.accountNumber}
+                  </div>
+                  <div>
+                    <strong>IFSC Code:</strong> {bankDetails.ifscCode}
+                  </div>
+                  <div>
+                    <strong>Swift Code:</strong> {bankDetails.swiftCode}
+                  </div>
+                  <div>
+                    <strong>Bank Name:</strong> {bankDetails.bankName}
+                  </div>
+                  <div>
+                    <strong>Branch Name:</strong> {bankDetails.branchName}
+                  </div>
                 </div>
               </div>
             </div>

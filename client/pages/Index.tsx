@@ -154,9 +154,15 @@ export default function Index() {
         : 0;
     const totalTax = cgstAmount + sgstAmount + igstAmount;
     const totalAfterTax = afterDiscount + totalTax;
-    const additionalChargesEnabled = JSON.parse(localStorage.getItem('additionalChargesEnabled') || 'true');
-    const packaging = additionalChargesEnabled ? quotationCharges.packagingCharges : 0;
-    const courier = additionalChargesEnabled ? quotationCharges.courierCharges : 0;
+    const additionalChargesEnabled = JSON.parse(
+      localStorage.getItem("additionalChargesEnabled") || "true",
+    );
+    const packaging = additionalChargesEnabled
+      ? quotationCharges.packagingCharges
+      : 0;
+    const courier = additionalChargesEnabled
+      ? quotationCharges.courierCharges
+      : 0;
     const grandTotal = totalAfterTax + packaging + courier;
     return {
       subtotal,
@@ -204,11 +210,21 @@ export default function Index() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-16">
             <div className="flex items-center space-x-3">
-              {(() => { const logo = localStorage.getItem('company.logo'); return logo ? (
-                <img src={logo} alt="Logo" className="object-contain" style={{ maxWidth: 120, maxHeight: 32 }} />
-              ) : (
-                <div className="text-gray-400 font-semibold">Company Logo</div>
-              ); })()}
+              {(() => {
+                const logo = localStorage.getItem("company.logo");
+                return logo ? (
+                  <img
+                    src={logo}
+                    alt="Logo"
+                    className="object-contain"
+                    style={{ maxWidth: 120, maxHeight: 32 }}
+                  />
+                ) : (
+                  <div className="text-gray-400 font-semibold">
+                    Company Logo
+                  </div>
+                );
+              })()}
               <span className="text-xl font-bold text-gray-900">
                 PrintQuote
               </span>

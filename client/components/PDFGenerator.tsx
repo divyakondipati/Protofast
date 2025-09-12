@@ -1,4 +1,4 @@
-import React from 'react';
+import React from "react";
 
 interface PDFGeneratorProps {
   quotationData: any;
@@ -6,29 +6,32 @@ interface PDFGeneratorProps {
   onGenerate?: () => void;
 }
 
-export const generateQuotationPDF = (quotationData: any, quotationNumber: string): Promise<void> => {
+export const generateQuotationPDF = (
+  quotationData: any,
+  quotationNumber: string,
+): Promise<void> => {
   return new Promise((resolve) => {
     // Create a new window for printing
-    const printWindow = window.open('', '_blank', 'width=800,height=600');
-    
+    const printWindow = window.open("", "_blank", "width=800,height=600");
+
     if (!printWindow) {
-      alert('Please allow popups to generate PDF');
+      alert("Please allow popups to generate PDF");
       resolve();
       return;
     }
 
     const currentDate = new Date();
     const formatDate = (date: Date) => {
-      const day = date.getDate().toString().padStart(2, '0');
-      const month = (date.getMonth() + 1).toString().padStart(2, '0');
+      const day = date.getDate().toString().padStart(2, "0");
+      const month = (date.getMonth() + 1).toString().padStart(2, "0");
       const year = date.getFullYear();
       return `${day}${month}${year}`;
     };
 
     const formatTime = (date: Date) => {
-      const hours = date.getHours().toString().padStart(2, '0');
-      const minutes = date.getMinutes().toString().padStart(2, '0');
-      const seconds = date.getSeconds().toString().padStart(2, '0');
+      const hours = date.getHours().toString().padStart(2, "0");
+      const minutes = date.getMinutes().toString().padStart(2, "0");
+      const seconds = date.getSeconds().toString().padStart(2, "0");
       return `${hours}:${minutes}:${seconds}`;
     };
 
@@ -36,34 +39,45 @@ export const generateQuotationPDF = (quotationData: any, quotationNumber: string
       fdm: "FDM: 300-400 microns or ±0.3 mm/100mm",
       sla: "SLA: 100-200 microns or ±0.2 mm/100mm",
       "sla-clear-raw": "SLA Clear (Raw): 100-200 microns or ±0.2 mm/100mm",
-      "sla-clear-lacquer": "SLA Clear (Lacquer): 150-350 microns or ±0.35 mm/100mm",
+      "sla-clear-lacquer":
+        "SLA Clear (Lacquer): 150-350 microns or ±0.35 mm/100mm",
       sls: "SLS: 150-250 microns or ±0.2 mm / 100mm",
-      metal: "Metal: ±0.1 mm"
+      metal: "Metal: ±0.1 mm",
     };
 
-    const bankDetails = JSON.parse(localStorage.getItem('bankDetails') || '{}');
+    const bankDetails = JSON.parse(localStorage.getItem("bankDetails") || "{}");
     const defaultBankDetails = {
       accountName: "Protoforgelabs Private Limited",
       accountNumber: "12345678910",
       ifscCode: "HDFC0000123",
       swiftCode: "HDFCIXXX",
       bankName: "HDFC BANK LTD",
-      branchName: "BANGALORE - MAHADEVAPURA"
+      branchName: "BANGALORE - MAHADEVAPURA",
     };
 
     const finalBankDetails = { ...defaultBankDetails, ...bankDetails };
 
     // Check if discount is enabled
-    const discountSettings = JSON.parse(localStorage.getItem('discountSettings') || '{"enabled": false, "percentage": 0}');
-    const volumeDiscountSlabs = JSON.parse(localStorage.getItem('volumeDiscountSlabs') || '[]');
-    
+    const discountSettings = JSON.parse(
+      localStorage.getItem("discountSettings") ||
+        '{"enabled": false, "percentage": 0}',
+    );
+    const volumeDiscountSlabs = JSON.parse(
+      localStorage.getItem("volumeDiscountSlabs") || "[]",
+    );
+
     // Calculate total volume
-    const totalVolume = quotationData.files.reduce((sum: number, file: any) => sum + (file.volume * file.quantity), 0);
-    
+    const totalVolume = quotationData.files.reduce(
+      (sum: number, file: any) => sum + file.volume * file.quantity,
+      0,
+    );
+
     // Calculate volume-based discount
     let volumeDiscount = 0;
-    let appliedVolumeDiscount = '';
-    for (const slab of volumeDiscountSlabs.sort((a: any, b: any) => b.minVolume - a.minVolume)) {
+    let appliedVolumeDiscount = "";
+    for (const slab of volumeDiscountSlabs.sort(
+      (a: any, b: any) => b.minVolume - a.minVolume,
+    )) {
       if (totalVolume >= slab.minVolume) {
         volumeDiscount = slab.discount;
         appliedVolumeDiscount = `${slab.discount}% (Volume: ${totalVolume.toFixed(2)} cm³ ≥ ${slab.minVolume} cm³)`;
@@ -73,18 +87,32 @@ export const generateQuotationPDF = (quotationData: any, quotationNumber: string
 
     // Calculate discounts
     const subtotal = quotationData.totalCost;
-    const regularDiscountAmount = discountSettings.enabled ? (subtotal * discountSettings.percentage) / 100 : 0;
+    const regularDiscountAmount = discountSettings.enabled
+      ? (subtotal * discountSettings.percentage) / 100
+      : 0;
     const volumeDiscountAmount = (subtotal * volumeDiscount) / 100;
     const totalDiscountAmount = regularDiscountAmount + volumeDiscountAmount;
     const afterDiscount = subtotal - totalDiscountAmount;
 
     // Calculate taxes on discounted amount
-    const cgstAmount = quotationData.charges.igst > 0 ? 0 : (afterDiscount * quotationData.charges.cgst) / 100;
-    const sgstAmount = quotationData.charges.igst > 0 ? 0 : (afterDiscount * quotationData.charges.sgst) / 100;
-    const igstAmount = quotationData.charges.igst > 0 ? (afterDiscount * quotationData.charges.igst) / 100 : 0;
+    const cgstAmount =
+      quotationData.charges.igst > 0
+        ? 0
+        : (afterDiscount * quotationData.charges.cgst) / 100;
+    const sgstAmount =
+      quotationData.charges.igst > 0
+        ? 0
+        : (afterDiscount * quotationData.charges.sgst) / 100;
+    const igstAmount =
+      quotationData.charges.igst > 0
+        ? (afterDiscount * quotationData.charges.igst) / 100
+        : 0;
     const totalTax = cgstAmount + sgstAmount + igstAmount;
     const totalAfterTax = afterDiscount + totalTax;
-    const grandTotal = totalAfterTax + quotationData.charges.packagingCharges + quotationData.charges.courierCharges;
+    const grandTotal =
+      totalAfterTax +
+      quotationData.charges.packagingCharges +
+      quotationData.charges.courierCharges;
 
     const htmlContent = `
 <!DOCTYPE html>
@@ -308,7 +336,12 @@ export const generateQuotationPDF = (quotationData: any, quotationNumber: string
 <body>
     <div class="header print-header" id="doc-header" style="display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;">
         <div style="text-align:left;">
-            ${(() => { const logo = localStorage.getItem('company.logo'); return logo ? `<img src="${logo}" alt="Logo" style="max-width:120px;max-height:60px;object-fit:contain;"/>` : `<div style='font-weight:bold;color:#999'>Company Logo</div>`; })()}
+            ${(() => {
+              const logo = localStorage.getItem("company.logo");
+              return logo
+                ? `<img src="${logo}" alt="Logo" style="max-width:120px;max-height:60px;object-fit:contain;"/>`
+                : `<div style='font-weight:bold;color:#999'>Company Logo</div>`;
+            })()}
         </div>
         <div>
           <div class="company-name">PROTOFORGELABS PRIVATE LIMITED</div>
@@ -326,17 +359,24 @@ export const generateQuotationPDF = (quotationData: any, quotationNumber: string
             <h3>Bill To:</h3>
             <div class="info-content">
                 <strong>${quotationData.clientInfo.name}</strong><br>
-                ${quotationData.clientInfo.gstNumber ? `GST: ${quotationData.clientInfo.gstNumber}<br>` : ''}
-                ${quotationData.clientInfo.billingAddress.replace(/\n/g, '<br>')}
+                ${quotationData.clientInfo.gstNumber ? `GST: ${quotationData.clientInfo.gstNumber}<br>` : ""}
+                ${quotationData.clientInfo.billingAddress.replace(/\n/g, "<br>")}
             </div>
         </div>
         
         <div class="info-section">
             <h3>Ship To:</h3>
             <div class="info-content">
-                ${quotationData.clientInfo.shippingAddress ? 
-                  quotationData.clientInfo.shippingAddress.replace(/\n/g, '<br>') : 
-                  quotationData.clientInfo.billingAddress.replace(/\n/g, '<br>')
+                ${
+                  quotationData.clientInfo.shippingAddress
+                    ? quotationData.clientInfo.shippingAddress.replace(
+                        /\n/g,
+                        "<br>",
+                      )
+                    : quotationData.clientInfo.billingAddress.replace(
+                        /\n/g,
+                        "<br>",
+                      )
                 }
             </div>
         </div>
@@ -370,78 +410,109 @@ export const generateQuotationPDF = (quotationData: any, quotationNumber: string
             </tr>
         </thead>
         <tbody>
-            ${quotationData.files.map((file: any, index: number) => {
-                const rawName = (file?.file?.name || file?.name || file?.fileName || file?.originalName || 'Item');
+            ${quotationData.files
+              .map((file: any, index: number) => {
+                const rawName =
+                  file?.file?.name ||
+                  file?.name ||
+                  file?.fileName ||
+                  file?.originalName ||
+                  "Item";
                 const name = String(rawName);
-                const truncated = name.length > 40 ? name.slice(0, 37) + '…' : name;
+                const truncated =
+                  name.length > 40 ? name.slice(0, 37) + "…" : name;
                 return `
                 <tr>
                     <td style="text-align: center;">${index + 1}</td>
                     <td class="thumbnail-cell">
-                        <img src="${file.thumbnail || ''}" alt="Preview" class="thumbnail-img" onerror="this.style.display='none'"/>
+                        <img src="${file.thumbnail || ""}" alt="Preview" class="thumbnail-img" onerror="this.style.display='none'"/>
                     </td>
                     <td>
                       <div title="${name}">${truncated}</div>
-                      ${name.length > 40 ? `<div class="filename-full">${name}</div>` : ''}
+                      ${name.length > 40 ? `<div class="filename-full">${name}</div>` : ""}
                     </td>
-                    <td style="text-align: center;">${(file.printType || '').toString().toUpperCase()}</td>
-                    <td>${file.material || ''}</td>
-                    <td>${file.finish || ''}</td>
+                    <td style="text-align: center;">${(file.printType || "").toString().toUpperCase()}</td>
+                    <td>${file.material || ""}</td>
+                    <td>${file.finish || ""}</td>
                     <td style="text-align: center;">${Number(file.quantity || 0)}</td>
                     <td style="text-align: right;">${Number(file.volume || 0).toFixed(2)}</td>
                     <td style="text-align: right;">${Number(file.weight || 0).toFixed(2)}</td>
-                    <td style="text-align: right;">₹${Number(file.estimatedCost || 0).toLocaleString('en-IN')}</td>
+                    <td style="text-align: right;">₹${Number(file.estimatedCost || 0).toLocaleString("en-IN")}</td>
                 </tr>`;
-            }).join('')}
+              })
+              .join("")}
             <tr class="total-row">
                 <td colspan="9"><strong>Subtotal</strong></td>
-                <td style="text-align: right;"><strong>₹${subtotal.toLocaleString('en-IN')}</strong></td>
+                <td style="text-align: right;"><strong>₹${subtotal.toLocaleString("en-IN")}</strong></td>
             </tr>
-            ${(regularDiscountAmount > 0 || volumeDiscountAmount > 0) ? `
-                ${regularDiscountAmount > 0 ? `
+            ${
+              regularDiscountAmount > 0 || volumeDiscountAmount > 0
+                ? `
+                ${
+                  regularDiscountAmount > 0
+                    ? `
                     <tr class="discount-row">
                         <td colspan="9">Discount (${discountSettings.percentage}%)</td>
-                        <td style="text-align: right;">- ₹${regularDiscountAmount.toLocaleString('en-IN')}</td>
+                        <td style="text-align: right;">- ₹${regularDiscountAmount.toLocaleString("en-IN")}</td>
                     </tr>
-                ` : ''}
-                ${volumeDiscountAmount > 0 ? `
+                `
+                    : ""
+                }
+                ${
+                  volumeDiscountAmount > 0
+                    ? `
                     <tr class="discount-row">
                         <td colspan="9">Volume Discount ${appliedVolumeDiscount}</td>
-                        <td style="text-align: right;">- ₹${volumeDiscountAmount.toLocaleString('en-IN')}</td>
+                        <td style="text-align: right;">- ₹${volumeDiscountAmount.toLocaleString("en-IN")}</td>
                     </tr>
-                ` : ''}
+                `
+                    : ""
+                }
                 <tr class="total-row">
                     <td colspan="9"><strong>After Discount</strong></td>
-                    <td style="text-align: right;"><strong>₹${afterDiscount.toLocaleString('en-IN')}</strong></td>
+                    <td style="text-align: right;"><strong>₹${afterDiscount.toLocaleString("en-IN")}</strong></td>
                 </tr>
-            ` : ''}
-            ${quotationData.charges.igst > 0 ? `
+            `
+                : ""
+            }
+            ${
+              quotationData.charges.igst > 0
+                ? `
                 <tr>
                     <td colspan="9">IGST (${quotationData.charges.igst}%)</td>
-                    <td style="text-align: right;">₹${igstAmount.toLocaleString('en-IN')}</td>
+                    <td style="text-align: right;">₹${igstAmount.toLocaleString("en-IN")}</td>
                 </tr>
-            ` : `
+            `
+                : `
                 <tr>
                     <td colspan="9">CGST (${quotationData.charges.cgst}%)</td>
-                    <td style="text-align: right;">₹${cgstAmount.toLocaleString('en-IN')}</td>
+                    <td style="text-align: right;">₹${cgstAmount.toLocaleString("en-IN")}</td>
                 </tr>
                 <tr>
                     <td colspan="9">SGST (${quotationData.charges.sgst}%)</td>
-                    <td style="text-align: right;">₹${sgstAmount.toLocaleString('en-IN')}</td>
+                    <td style="text-align: right;">₹${sgstAmount.toLocaleString("en-IN")}</td>
                 </tr>
-            `}
-            ${(() => { const enabled = JSON.parse(localStorage.getItem('additionalChargesEnabled') || 'true'); return enabled ? `
+            `
+            }
+            ${(() => {
+              const enabled = JSON.parse(
+                localStorage.getItem("additionalChargesEnabled") || "true",
+              );
+              return enabled
+                ? `
             <tr>
                 <td colspan="9">Packaging Charges</td>
-                <td style="text-align: right;">₹${quotationData.charges.packagingCharges.toLocaleString('en-IN')}</td>
+                <td style="text-align: right;">₹${quotationData.charges.packagingCharges.toLocaleString("en-IN")}</td>
             </tr>
             <tr>
                 <td colspan="9">Courier Charges</td>
-                <td style="text-align: right;">₹${quotationData.charges.courierCharges.toLocaleString('en-IN')}</td>
-            </tr>` : `<tr><td colspan="10" style="color:#555">Note: Shipping charges at actual</td></tr>`; })()}
+                <td style="text-align: right;">₹${quotationData.charges.courierCharges.toLocaleString("en-IN")}</td>
+            </tr>`
+                : `<tr><td colspan="10" style="color:#555">Note: Shipping charges at actual</td></tr>`;
+            })()}
             <tr class="grand-total">
                 <td colspan="9"><strong>GRAND TOTAL</strong></td>
-                <td style="text-align: right;"><strong>₹${grandTotal.toLocaleString('en-IN')}</strong></td>
+                <td style="text-align: right;"><strong>₹${grandTotal.toLocaleString("en-IN")}</strong></td>
             </tr>
         </tbody>
     </table>
@@ -449,19 +520,28 @@ export const generateQuotationPDF = (quotationData: any, quotationNumber: string
     <div class="notes">
         <h3>Quotation Summary</h3>
         <ul>
-          <li>Subtotal: ₹${subtotal.toLocaleString('en-IN')}</li>
-          ${(regularDiscountAmount > 0) ? `<li>Regular Discount: -₹${regularDiscountAmount.toLocaleString('en-IN')}</li>` : ''}
-          ${(volumeDiscountAmount > 0) ? `<li>Volume Discount: -₹${volumeDiscountAmount.toLocaleString('en-IN')}</li>` : ''}
-          <li>Tax: ₹${totalTax.toLocaleString('en-IN')}</li>
-          ${(() => { const enabled = JSON.parse(localStorage.getItem('additionalChargesEnabled') || 'true'); return enabled ? `<li>Packaging: ₹${quotationData.charges.packagingCharges.toLocaleString('en-IN')}</li><li>Courier: ₹${quotationData.charges.courierCharges.toLocaleString('en-IN')}</li>` : `<li>Shipping charges at actual</li>`; })()}
-          <li><strong>Grand Total: ₹${grandTotal.toLocaleString('en-IN')}</strong></li>
+          <li>Subtotal: ₹${subtotal.toLocaleString("en-IN")}</li>
+          ${regularDiscountAmount > 0 ? `<li>Regular Discount: -₹${regularDiscountAmount.toLocaleString("en-IN")}</li>` : ""}
+          ${volumeDiscountAmount > 0 ? `<li>Volume Discount: -₹${volumeDiscountAmount.toLocaleString("en-IN")}</li>` : ""}
+          <li>Tax: ₹${totalTax.toLocaleString("en-IN")}</li>
+          ${(() => {
+            const enabled = JSON.parse(
+              localStorage.getItem("additionalChargesEnabled") || "true",
+            );
+            return enabled
+              ? `<li>Packaging: ₹${quotationData.charges.packagingCharges.toLocaleString("en-IN")}</li><li>Courier: ₹${quotationData.charges.courierCharges.toLocaleString("en-IN")}</li>`
+              : `<li>Shipping charges at actual</li>`;
+          })()}
+          <li><strong>Grand Total: ₹${grandTotal.toLocaleString("en-IN")}</strong></li>
         </ul>
     </div>
 
     <div class="notes">
         <h3>Manufacturing Accuracy (Default until stated otherwise):</h3>
         <ul>
-            ${Object.values(manufacturingAccuracy).map(accuracy => `<li>${accuracy}</li>`).join('')}
+            ${Object.values(manufacturingAccuracy)
+              .map((accuracy) => `<li>${accuracy}</li>`)
+              .join("")}
         </ul>
     </div>
 
@@ -508,7 +588,7 @@ export const generateQuotationPDF = (quotationData: any, quotationNumber: string
 
     printWindow.document.write(htmlContent);
     printWindow.document.close();
-    
+
     // Handle window close
     printWindow.onbeforeunload = () => {
       resolve();
