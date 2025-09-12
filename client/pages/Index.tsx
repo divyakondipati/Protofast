@@ -154,10 +154,10 @@ export default function Index() {
         : 0;
     const totalTax = cgstAmount + sgstAmount + igstAmount;
     const totalAfterTax = afterDiscount + totalTax;
-    const grandTotal =
-      totalAfterTax +
-      quotationCharges.packagingCharges +
-      quotationCharges.courierCharges;
+    const additionalChargesEnabled = JSON.parse(localStorage.getItem('additionalChargesEnabled') || 'true');
+    const packaging = additionalChargesEnabled ? quotationCharges.packagingCharges : 0;
+    const courier = additionalChargesEnabled ? quotationCharges.courierCharges : 0;
+    const grandTotal = totalAfterTax + packaging + courier;
     return {
       subtotal,
       regularDiscountAmount,
