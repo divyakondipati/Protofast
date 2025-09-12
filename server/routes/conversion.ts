@@ -91,6 +91,7 @@ router.post('/upload-3d', upload.single('file'), async (req, res) => {
 
 // Serve uploaded files
 router.get('/files/:filename', (req, res) => {
+  res.set('Cache-Control', 'public, max-age=31536000, immutable');
   const filename = req.params.filename;
   const filePath = path.join(process.cwd(), 'uploads', filename);
   
