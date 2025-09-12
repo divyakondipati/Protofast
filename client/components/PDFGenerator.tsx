@@ -95,7 +95,7 @@ export const generateQuotationPDF = (quotationData: any, quotationNumber: string
     <style>
         @page {
             size: A4;
-            margin: 20mm 18mm; /* Top/Bottom 20mm, Left/Right 18mm */
+            margin: 15mm 10mm; /* Top/Bottom 15mm, Left/Right 10mm */
             @bottom-right {
                 content: "Page " counter(page) " of " counter(pages);
                 font-size: 9pt;
