@@ -104,6 +104,7 @@ router.get('/files/:filename', (req, res) => {
 
 // Serve converted files
 router.get('/converted/:filename', (req, res) => {
+  res.set('Cache-Control', 'public, max-age=31536000, immutable');
   const filename = req.params.filename;
   const filePath = path.join(process.cwd(), 'uploads', 'converted', filename);
   
